@@ -1,0 +1,24 @@
+# Cloudflare Pages headers. https://developers.cloudflare.com/pages/configuration/headers/
+# CSP as set in CLAUDE.md ("Security"). Change only if a feature needs it, and say so in the PR.
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://cloudflareinsights.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Hashed build assets never change.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/go/*
+  X-Robots-Tag: noindex
+
+# Keep the *.pages.dev copies out of search results (previews are noindex by default;
+# this also covers the production pages.dev address).
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex

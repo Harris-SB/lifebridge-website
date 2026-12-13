@@ -1,0 +1,80 @@
+---
+import ContactList from './ContactList.astro';
+import HoursList from './HoursList.astro';
+import { site } from '../config/site';
+import { t } from '../i18n';
+import type { NavItem } from './Header.astro';
+
+interface Props {
+  /** Quick links. Step 1: in-page anchors. */
+  links?: NavItem[];
+  /** Privacy link target: `#privacy` on the one-pager, `/privacy` on the full site. */
+  privacyHref?: string;
+  /** Terms page arrives in Phase 4. */
+  termsHref?: string;
+}
+
+const { links = [], privacyHref = '/privacy', termsHref } = Astro.props;
+const a = site.address;
+---
+
+<footer class="on-dark bg-navy text-white">
+  <div class="container-site grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="space-y-4">
+      <img
+        src="/brand/logo/lifebridge-primary-reverse.svg"
+        alt={t('meta.logoAlt')}
+        width="560"
+        height="88"
+        loading="lazy"
+        class="h-9 w-auto"
+      />
+      <address class="not-italic text-navy-100">
+        {a.street}
+        <br />
+        {a.locality}, {a.region}
+      </address>
+    </div>
+
+    <div>
+      <h2 class="eyebrow mb-3 text-aqua-light">{t('home.location.hours')}</h2>
+      <HoursList tone="dark" />
+    </div>
+
+    <div>
+      <h2 class="eyebrow mb-3 text-aqua-light">{t('home.location.contact')}</h2>
+      <ContactList tone="dark" />
+    </div>
+
+    <nav aria-label={t('a11y.footerNav')}>
+      <ul class="space-y-1">
+        {links.map((l) => (
+          <li>
+            <a href={l.href} class="inline-flex min-h-11 items-center hover:underline">
+              {l.label}
+            </a>
+          </li>
+        ))}
+        <li>
+          <a href={privacyHref} class="inline-flex min-h-11 items-center hover:underline">
+            {t('nav.privacy')}
+          </a>
+        </li>
+        {termsHref && (
+          <li>
+            <a href={termsHref} class="inline-flex min-h-11 items-center hover:underline">
+              {t('nav.terms')}
+            </a>
+          </li>
+        )}
+      </ul>
+    </nav>
+  </div>
+
+  <div class="border-t border-navy-700">
+    <div class="container-site flex flex-col gap-2 pt-6 pb-24 text-sm lg:pb-6 text-navy-200 sm:flex-row sm:justify-between">
+      <p>{t('footer.resultsNote')}</p>
+      <p>{t('footer.copyright', { year: new Date().getFullYear() })}</p>
+    </div>
+  </div>
+</footer>

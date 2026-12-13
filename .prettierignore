@@ -1,0 +1,8 @@
+dist/
+.astro/
+node_modules/
+pnpm-lock.yaml
+docs/
+public/
+fixtures/
+CLAUDE.md

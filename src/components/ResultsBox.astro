@@ -1,0 +1,58 @@
+---
+/**
+ * "Check my results". Same text on the one-pager and on /results (Phase 4).
+ * The website never asks for patient details and never shows results: no lookup form, ever.
+ */
+import Icon from './Icon.astro';
+import WhatsAppButton from './WhatsAppButton.astro';
+import Button from './Button.astro';
+import { site } from '../config/site';
+import { goHref } from '../lib/links';
+import { t } from '../i18n';
+
+interface Props {
+  /** Heading level: h2 on the one-pager, h1 on /results. */
+  as?: 'h1' | 'h2';
+  id?: string;
+}
+
+const { as: Heading = 'h2', id } = Astro.props;
+const steps = [
+  { icon: 'qr-code', text: t('results.steps.qr') },
+  { icon: 'message-circle', text: t('results.steps.link') },
+  { icon: 'phone', text: t('results.steps.lost') },
+] as const;
+---
+
+<div class="rounded-xl bg-white p-6 shadow-card sm:p-10">
+  <div class="flex items-start gap-4">
+    <span class="hidden size-12 shrink-0 items-center justify-center rounded-xl bg-aqua-100 text-teal sm:inline-flex">
+      <Icon name="shield-check" size={28} />
+    </span>
+    <div>
+      <Heading id={id} class="text-3xl font-extrabold tracking-tight sm:text-4xl">
+        {t('results.title')}
+      </Heading>
+      <p class="mt-3 text-lg text-slate">{t('results.lead')}</p>
+    </div>
+  </div>
+
+  <ol class="mt-8 grid gap-4 md:grid-cols-3">
+    {steps.map((s, i) => (
+      <li class="flex gap-3 rounded-xl bg-mist p-5">
+        <Icon name={s.icon} class="mt-0.5 text-aqua" />
+        <p class="font-medium">
+          <span class="sr-only">{i + 1}. </span>
+          {s.text}
+        </p>
+      </li>
+    ))}
+  </ol>
+
+  <div class="mt-8 flex flex-wrap gap-3">
+    <Button href={goHref('call')} variant="secondary" icon="phone">
+      {t('cta.call', { phone: site.phone.display })}
+    </Button>
+    <WhatsAppButton />
+  </div>
+</div>

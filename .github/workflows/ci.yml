@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4 # version from package.json "packageManager"
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm lint
+      # Phase 2+: no LIS_FEED_URL here, so the build uses fixtures/catalogue.sample.json.
+      - run: pnpm build
+      - name: Token-leak check (LIS feed token must never reach dist/)
+        env:
+          LIS_FEED_TOKEN: ${{ secrets.LIS_FEED_TOKEN }}
+        run: |
+          if grep -rIl "LIS_FEED_TOKEN" dist/; then echo "::error::LIS_FEED_TOKEN name found in dist/"; exit 1; fi
+          if [ -n "$LIS_FEED_TOKEN" ] && grep -rIlF "$LIS_FEED_TOKEN" dist/; then echo "::error::LIS feed token value found in dist/"; exit 1; fi
+          echo "No token in dist/."
+      - name: Dependency audit
+        run: pnpm audit --prod --audit-level high
+      - name: Lighthouse CI
+        run: pnpm dlx @lhci/cli@0.17.x autorun
+        env:
+          LHCI_BUILD_CONTEXT__CURRENT_BRANCH: ${{ github.head_ref || github.ref_name }}

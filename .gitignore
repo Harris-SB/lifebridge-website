@@ -24,3 +24,6 @@ pnpm-debug.log*
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Lighthouse CI local runs
+.lighthouseci/

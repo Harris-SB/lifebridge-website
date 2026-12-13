@@ -1,0 +1,86 @@
+---
+/**
+ * Lucide outline icons (ISC licence), inlined as SVG at build time. No icon font, no JS.
+ * To add one: find its name at lucide.dev, import it below and add it to `icons`.
+ */
+import activity from 'lucide-static/icons/activity.svg?raw';
+import arrowRight from 'lucide-static/icons/arrow-right.svg?raw';
+import calendarCheck from 'lucide-static/icons/calendar-check.svg?raw';
+import clipboardCheck from 'lucide-static/icons/clipboard-check.svg?raw';
+import clock from 'lucide-static/icons/clock.svg?raw';
+import droplet from 'lucide-static/icons/droplet.svg?raw';
+import fileCheck from 'lucide-static/icons/file-check.svg?raw';
+import flaskConical from 'lucide-static/icons/flask-conical.svg?raw';
+import mail from 'lucide-static/icons/mail.svg?raw';
+import mapPin from 'lucide-static/icons/map-pin.svg?raw';
+import messageCircle from 'lucide-static/icons/message-circle.svg?raw';
+import microscope from 'lucide-static/icons/microscope.svg?raw';
+import phone from 'lucide-static/icons/phone.svg?raw';
+import qrCode from 'lucide-static/icons/qr-code.svg?raw';
+import receipt from 'lucide-static/icons/receipt.svg?raw';
+import scanLine from 'lucide-static/icons/scan-line.svg?raw';
+import shieldCheck from 'lucide-static/icons/shield-check.svg?raw';
+import testTube from 'lucide-static/icons/test-tube-diagonal.svg?raw';
+import bone from 'lucide-static/icons/bone.svg?raw';
+import navigation from 'lucide-static/icons/navigation.svg?raw';
+
+const icons = {
+  activity,
+  'arrow-right': arrowRight,
+  'calendar-check': calendarCheck,
+  'clipboard-check': clipboardCheck,
+  clock,
+  droplet,
+  'file-check': fileCheck,
+  'flask-conical': flaskConical,
+  mail,
+  'map-pin': mapPin,
+  'message-circle': messageCircle,
+  microscope,
+  phone,
+  'qr-code': qrCode,
+  receipt,
+  'scan-line': scanLine,
+  'shield-check': shieldCheck,
+  'test-tube': testTube,
+  bone,
+  navigation,
+} as const;
+
+export type IconName = keyof typeof icons;
+
+interface Props {
+  name: IconName;
+  class?: string;
+  /** Pixel size; defaults to 24. */
+  size?: number;
+  /** Accessible name. Omit for decorative icons (the default): they're hidden from screen readers. */
+  label?: string;
+}
+
+const { name, class: className = '', size = 24, label } = Astro.props;
+
+const inner = icons[name]
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace(/^[\s\S]*?<svg[^>]*>/, '')
+  .replace(/<\/svg>\s*$/, '')
+  .trim();
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class:list={['shrink-0', className]}
+  aria-hidden={label ? undefined : 'true'}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  focusable="false"
+  set:html={inner}
+/>

@@ -1,0 +1,66 @@
+---
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { goHref } from '../lib/links';
+import { t } from '../i18n';
+
+export interface NavItem {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  /**
+   * Desktop nav links. Step 1 passes in-page anchors; the full site passes the page list
+   * (Tests & prices, Packages, Imaging, For doctors, About, Contact) and gets a mobile menu
+   * in Phase 4.
+   */
+  nav?: NavItem[];
+}
+
+const { nav = [] } = Astro.props;
+---
+
+<header class="sticky top-0 z-40 border-b border-navy-100 bg-white/95 backdrop-blur">
+  <div class="container-site flex h-16 items-center justify-between gap-3 sm:h-20">
+    <a href="/" class="flex min-h-11 shrink-0 items-center rounded-md" aria-label={t('a11y.home')}>
+      <img
+        src="/brand/logo/lifebridge-primary.svg"
+        alt=""
+        width="560"
+        height="88"
+        class="h-6 w-auto sm:h-9"
+      />
+    </a>
+
+    {nav.length > 0 && (
+      <nav aria-label={t('a11y.mainNav')} class="hidden lg:block">
+        <ul class="flex items-center gap-1">
+          {nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="inline-flex min-h-11 items-center rounded-lg px-3 font-semibold text-navy hover:bg-mist hover:text-teal"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    <div class="flex items-center gap-2">
+      <a
+        href={goHref('whatsapp')}
+        class="hidden size-11 items-center justify-center rounded-xl text-teal hover:bg-mist min-[400px]:inline-flex"
+        aria-label={t('a11y.opensWhatsApp')}
+      >
+        <Icon name="message-circle" />
+      </a>
+      <Button href={goHref('book')} size="sm" class="sm:min-h-12 sm:px-5 sm:text-base">
+        {t('cta.book')}
+      </Button>
+    </div>
+  </div>
+</header>

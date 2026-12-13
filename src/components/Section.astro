@@ -1,0 +1,47 @@
+---
+interface Props {
+  id?: string;
+  /** Background: white (default), mist (alternate sections) or navy (stats bands). */
+  tone?: 'white' | 'mist' | 'navy';
+  title?: string;
+  lead?: string;
+  class?: string;
+}
+
+const { id, tone = 'white', title, lead, class: className } = Astro.props;
+const headingId = id && title ? `${id}-title` : undefined;
+
+const tones = {
+  white: 'bg-white',
+  mist: 'bg-mist',
+  navy: 'bg-navy text-white on-dark',
+};
+---
+
+<section
+  id={id}
+  aria-labelledby={headingId}
+  class:list={['py-16 sm:py-24', tones[tone], className]}
+>
+  <div class="container-site">
+    {title && (
+      <header class="mb-10 max-w-2xl sm:mb-12">
+        <h2
+          id={headingId}
+          class:list={[
+            'text-3xl font-extrabold tracking-tight sm:text-4xl',
+            tone === 'navy' && 'text-white',
+          ]}
+        >
+          {title}
+        </h2>
+        {lead && (
+          <p class:list={['mt-4 text-lg', tone === 'navy' ? 'text-aqua-light' : 'text-slate']}>
+            {lead}
+          </p>
+        )}
+      </header>
+    )}
+    <slot />
+  </div>
+</section>

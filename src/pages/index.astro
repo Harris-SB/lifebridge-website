@@ -1,0 +1,233 @@
+---
+/**
+ * Step 1: the one-page site (live before opening day, 22 Dec 2026).
+ * Phase 2+ replaces this with the full home page (featured packages, departments, partners).
+ */
+import { getImage, Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/Section.astro';
+import Button from '../components/Button.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import Icon from '../components/Icon.astro';
+import ResultsBox from '../components/ResultsBox.astro';
+import ContactList from '../components/ContactList.astro';
+import HoursList from '../components/HoursList.astro';
+import heroSrc from '../assets/PLACEHOLDER-hero.jpg';
+import mapSrc from '../assets/PLACEHOLDER-map.jpg';
+import { site } from '../config/site';
+import { goHref } from '../lib/links';
+import { t } from '../i18n';
+
+const city = site.city;
+
+// In-page navigation for the one-pager.
+const anchors = [
+  { href: '#what-we-do', label: t('nav.whatWeDo') },
+  { href: '#how-it-works', label: t('nav.howItWorks') },
+  { href: '#results', label: t('nav.results') },
+  { href: '#find-us', label: t('nav.findUs') },
+];
+
+// Hero: one format (WebP) so the preload matches exactly what the browser downloads.
+const heroSizes = '(min-width: 1024px) 560px, 100vw';
+const hero = await getImage({
+  src: heroSrc,
+  format: 'webp',
+  widths: [480, 720, 960, 1280],
+  sizes: heroSizes,
+  quality: 70,
+});
+
+// ASSUMPTION: the six services below are typical for a lab + imaging centre. Confirm the list
+// with the centre (Phase 5 copy check); edit the text in src/i18n/en.json.
+const services = [
+  { key: 'blood', icon: 'droplet' },
+  { key: 'chemistry', icon: 'flask-conical' },
+  { key: 'infection', icon: 'microscope' },
+  { key: 'ultrasound', icon: 'scan-line' },
+  { key: 'xray', icon: 'bone' },
+  { key: 'checkups', icon: 'clipboard-check' },
+] as const;
+
+const steps = [
+  { key: 'book', icon: 'calendar-check' },
+  { key: 'pay', icon: 'receipt' },
+  { key: 'sample', icon: 'test-tube' },
+  { key: 'results', icon: 'file-check' },
+] as const;
+
+const a = site.address;
+---
+
+<BaseLayout
+  title={t('meta.home.title', { city })}
+  description={t('meta.home.description', { city })}
+  nav={anchors}
+  footerLinks={anchors}
+  privacyHref="#privacy"
+>
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    type="image/webp"
+    imagesrcset={hero.srcSet.attribute}
+    imagesizes={heroSizes}
+    fetchpriority="high"
+  />
+
+  <!-- Hero -->
+  <section class="bg-mist">
+    <div class="container-site grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1fr_560px] lg:py-20">
+      <div>
+        <p class="eyebrow text-teal">{t('home.hero.eyebrow', { city })}</p>
+        <h1 class="mt-4 text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+          {t('home.hero.title')}
+        </h1>
+        <p class="mt-6 max-w-xl text-lg text-slate sm:text-xl">{t('home.hero.lead')}</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <Button href={goHref('book')} icon="calendar-check">
+            {t('cta.book')}
+          </Button>
+          <WhatsAppButton />
+          <Button href="#results" variant="secondary" icon="shield-check">
+            {t('cta.checkResults')}
+          </Button>
+        </div>
+      </div>
+      <img
+        src={hero.src}
+        srcset={hero.srcSet.attribute}
+        sizes={heroSizes}
+        width={hero.attributes.width}
+        height={hero.attributes.height}
+        alt={t('home.hero.imageAlt')}
+        fetchpriority="high"
+        decoding="async"
+        class="aspect-[16/11] w-full rounded-xl object-cover shadow-card"
+      />
+    </div>
+  </section>
+
+  <!-- What we do -->
+  <Section id="what-we-do" title={t('home.whatWeDo.title')} lead={t('home.whatWeDo.lead')}>
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {services.map((s) => (
+        <li class="rounded-xl border border-navy-100 bg-white p-6 shadow-card">
+          <span class="inline-flex size-12 items-center justify-center rounded-xl bg-aqua-50 text-teal">
+            <Icon name={s.icon} size={26} />
+          </span>
+          <h3 class="mt-4 text-xl font-semibold">{t(`home.whatWeDo.items.${s.key}.title`)}</h3>
+          <p class="mt-2 text-slate">{t(`home.whatWeDo.items.${s.key}.text`)}</p>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <!-- How a visit works -->
+  <Section id="how-it-works" tone="mist" title={t('home.howItWorks.title')}>
+    <ol class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {steps.map((s, i) => (
+        <li class="relative rounded-xl bg-white p-6 shadow-card">
+          <div class="flex items-center gap-3">
+            <span
+              class="inline-flex size-9 items-center justify-center rounded-full bg-teal font-extrabold text-white"
+              aria-hidden="true"
+            >
+              {i + 1}
+            </span>
+            <Icon name={s.icon} class="text-aqua" />
+          </div>
+          <h3 class="mt-4 text-xl font-semibold">
+            <span class="sr-only">{i + 1}. </span>
+            {t(`home.howItWorks.steps.${s.key}.title`)}
+          </h3>
+          <p class="mt-2 text-slate">{t(`home.howItWorks.steps.${s.key}.text`)}</p>
+        </li>
+      ))}
+    </ol>
+  </Section>
+
+  <!-- Check my results -->
+  <section id="results" class="bg-mist pb-16 sm:pb-24" aria-labelledby="results-title">
+    <div class="container-site">
+      <ResultsBox id="results-title" />
+    </div>
+  </section>
+
+  <!-- Find us -->
+  <Section id="find-us" title={t('home.location.title')}>
+    <div class="grid gap-8 lg:grid-cols-2">
+      <a
+        href={goHref('maps')}
+        class="block overflow-hidden rounded-xl shadow-card"
+        aria-label={t('home.location.mapAlt')}
+      >
+        <Image
+          src={mapSrc}
+          alt=""
+          widths={[480, 720, 960]}
+          sizes="(min-width: 1024px) 560px, 100vw"
+          format="webp"
+          quality={70}
+          class="aspect-[3/2] w-full object-cover"
+        />
+      </a>
+
+      <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+        <div>
+          <h3 class="eyebrow mb-3 flex items-center gap-2 text-teal">
+            <Icon name="map-pin" size={18} class="text-aqua" />
+            {t('home.location.address')}
+          </h3>
+          <address class="text-lg not-italic">
+            {site.name}
+            <br />
+            {a.street}
+            <br />
+            {a.locality}, {a.region}
+          </address>
+          <Button
+            href={goHref('maps')}
+            variant="secondary"
+            size="sm"
+            icon="navigation"
+            class="mt-4"
+          >
+            {t('cta.directions')}
+          </Button>
+        </div>
+        <div>
+          <h3 class="eyebrow mb-3 flex items-center gap-2 text-teal">
+            <Icon name="clock" size={18} class="text-aqua" />
+            {t('home.location.hours')}
+          </h3>
+          <HoursList />
+        </div>
+        <div class="sm:col-span-2 lg:col-span-1 xl:col-span-2">
+          <h3 class="eyebrow mb-3 text-teal">{t('home.location.contact')}</h3>
+          <ContactList />
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <!-- Short privacy notice (NDPA 2023). Full /privacy page arrives in Phase 4. -->
+  <section
+    id="privacy"
+    class="border-t border-navy-100 bg-white py-12 pb-24 lg:pb-12"
+    aria-labelledby="privacy-title"
+  >
+    <div class="container-site">
+      <div class="max-w-3xl">
+        <h2 id="privacy-title" class="text-xl font-semibold">
+          {t('privacy.title')}
+          <span class="ml-2 rounded-md bg-mist px-2 py-1 align-middle text-xs font-semibold text-slate">
+            {t('privacy.draft')}
+          </span>
+        </h2>
+        <p class="mt-3 text-slate">{t('privacy.text', { email: site.email })}</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
