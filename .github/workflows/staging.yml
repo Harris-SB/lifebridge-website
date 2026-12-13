@@ -1,4 +1,4 @@
-# Keeps the `staging` branch equal to `main`, so Cloudflare Pages always has a preview build of
+# Keeps the `staging` branch equal to `main` (plus one empty commit), so Cloudflare Pages always has a preview build of
 # the latest main at https://staging.<project>.pages.dev (sample data, test keys, noindex).
 # Useful until the domain and real content exist; delete this file after the full launch.
 name: Sync staging
@@ -22,5 +22,11 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Push main to staging
-        run: git push --force origin HEAD:refs/heads/staging
+      # Cloudflare builds each commit once: if staging pointed at main's exact commit, it would
+      # only get the (production) build of main. An empty commit gives staging its own preview build.
+      - name: Push main + an empty commit to staging
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "Staging build of main ${GITHUB_SHA::7}"
+          git push --force origin HEAD:refs/heads/staging
