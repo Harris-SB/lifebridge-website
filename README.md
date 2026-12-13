@@ -5,6 +5,7 @@ Astro static site on Cloudflare Pages. **Read [CLAUDE.md](CLAUDE.md) first**: it
 - Feed contract with the LIS: [docs/LIS-WEBSITE-FEED.md](docs/LIS-WEBSITE-FEED.md)
 - Brand kit: [docs/brand-kit/BRAND-GUIDE.md](docs/brand-kit/BRAND-GUIDE.md)
 - Environment variable names: [.env.example](.env.example)
+- Full-site launch: [docs/LAUNCH-CHECKLIST.md](docs/LAUNCH-CHECKLIST.md) and `pnpm launch-check`
 
 ## Local setup
 
@@ -21,7 +22,7 @@ pnpm dev           # http://localhost:4321
 
 - Phone, WhatsApp, email, address, hours, map link, LIS URL: [src/config/site.ts](src/config/site.ts). Values wrapped in `placeholder(…)` are not real yet; the build lists them, and a production build fails while any remain.
 - All visible text: [src/i18n/en.json](src/i18n/en.json).
-- Images: [src/assets/](src/assets/). Files named `PLACEHOLDER-*` must be replaced before the full launch; the build lists those still in use.
+- Images: [src/assets/](src/assets/). To swap a photo, add `hero.jpg`, `map.png` or `share.jpg` and delete the matching `PLACEHOLDER-` file; no code change ([src/assets/images.ts](src/assets/images.ts)). The build lists placeholders still shown and warns if the hero is too heavy for mobile.
 - Page text: [src/content/](src/content/): `about.md`, `imaging.md`, `partners.md`, `privacy.md`, `terms.md`, `faqs.json`, `team.json`. Team photos go in `src/assets/team/` with the file name given in `team.json`.
 - **Drafts.** A Markdown file with `draft: true` shows a "DRAFT: awaiting approval" label on previews and in dev. Privacy and Terms show it everywhere, production included, until the centre approves them. The build lists every draft. When the centre approves a page, set `draft: false` (and update `updated:` on Privacy/Terms).
 - Lists that are empty (team, equipment, licences, HMOs) hide their section. Fill them only with what the centre has confirmed and allowed us to publish.

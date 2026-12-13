@@ -15,7 +15,8 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "astro": "astro",
-    "test": "vitest run"
+    "test": "vitest run",
+    "launch-check": "LAUNCH_STRICT=1 astro build"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
