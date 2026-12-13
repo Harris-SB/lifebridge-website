@@ -2,7 +2,11 @@
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
-      "url": ["http://localhost/"],
+      "url": [
+        "http://localhost/",
+        "http://localhost/tests.html",
+        "http://localhost/tests/full-blood-count.html"
+      ],
       "numberOfRuns": 3,
       "settings": {
         "formFactor": "mobile"

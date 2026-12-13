@@ -21,8 +21,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm lint
-      # Phase 2+: no LIS_FEED_URL here, so the build uses fixtures/catalogue.sample.json.
+      - run: pnpm test
+      # No LIS_FEED_URL in CI: build against fixtures/catalogue.sample.json.
       - run: pnpm build
+        env:
+          LIS_FEED_FIXTURE: '1'
       - name: Token-leak check (LIS feed token must never reach dist/)
         env:
           LIS_FEED_TOKEN: ${{ secrets.LIS_FEED_TOKEN }}

@@ -8,6 +8,8 @@ import shareImageSrc from '../assets/PLACEHOLDER-share.jpg';
 import { site } from '../config/site';
 import { t } from '../i18n';
 import { jsonLdString, organizationJsonLd } from '../lib/seo';
+import { getCatalogue } from '../lib/lis-feed';
+import { mainNav } from '../lib/nav';
 
 interface Props {
   /** Page title without the suffix; the suffix is added here. Keep the whole thing ≤ 60 chars. */
@@ -19,8 +21,10 @@ interface Props {
   noindex?: boolean;
   /** Hide header/footer chrome (used by /go/* redirect pages). */
   bare?: boolean;
+  /** Defaults to the site nav (see src/lib/nav.ts). */
   nav?: NavItem[];
   footerLinks?: NavItem[];
+  /** Phase 4 changes the default to /privacy. */
   privacyHref?: string;
   termsHref?: string;
 }
@@ -31,14 +35,20 @@ const {
   jsonLd = [],
   noindex = false,
   bare = false,
-  nav,
-  footerLinks,
-  privacyHref,
+  nav: navProp,
+  footerLinks: footerProp,
+  privacyHref = '/#privacy',
   termsHref,
 } = Astro.props;
 
+const catalogue = await getCatalogue();
+const nav = navProp ?? mainNav(catalogue !== null);
+const footerLinks = footerProp ?? nav;
+
 const fullTitle = `${title} ${t('meta.titleSuffix')}`;
-const canonical = new URL(Astro.url.pathname, site.url).href;
+// build.format 'file' gives /tests.html and /index.html here; the public URLs are /tests and /.
+const path = Astro.url.pathname.replace(/(\/index)?\.html$/, '') || '/';
+const canonical = new URL(path, site.url).href;
 
 const share = await getImage({ src: shareImageSrc, width: 1200, height: 630, format: 'jpg' });
 const shareUrl = new URL(share.src, site.url).href;
@@ -102,6 +112,14 @@ const structuredData = [organizationJsonLd(logoUrl, shareUrl), ...jsonLd];
       >
         {t('a11y.skipToContent')}
       </a>
+    )}
+    {catalogue?.sample && (
+      <div
+        class="bg-amber-100 px-4 py-1 text-center text-sm font-semibold text-amber-950"
+        title={t('sample.title')}
+      >
+        {t('sample.ribbon')} · {t('sample.title')}
+      </div>
     )}
     {!bare && <Header nav={nav} />}
     <main id="main" class="flex-1">

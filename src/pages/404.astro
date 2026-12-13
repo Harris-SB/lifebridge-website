@@ -3,20 +3,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import { t } from '../i18n';
+import { getCatalogue } from '../lib/lis-feed';
+
+const catalogue = await getCatalogue();
 ---
 
-<!-- Phase 4: add a "Search tests" link to /tests once that page exists. -->
-<BaseLayout
-  title={t('meta.notFound.title')}
-  description={t('meta.notFound.description')}
-  noindex
-  privacyHref="/#privacy"
->
+<BaseLayout title={t('meta.notFound.title')} description={t('meta.notFound.description')} noindex>
   <section class="container-site py-24 text-center">
     <h1 class="text-4xl font-extrabold tracking-tight">{t('notFound.title')}</h1>
     <p class="mt-4 text-lg text-slate">{t('notFound.text')}</p>
     <div class="mt-8 flex flex-wrap justify-center gap-3">
-      <Button href="/">{t('notFound.home')}</Button>
+      {catalogue && <Button href="/tests">{t('notFound.searchTests')}</Button>}
+      <Button href="/" variant={catalogue ? 'secondary' : 'primary'}>
+        {t('notFound.home')}
+      </Button>
       <WhatsAppButton />
     </div>
   </section>

@@ -72,6 +72,16 @@ const raw = {
     publicHolidays: 'Public holidays: please call ahead.',
   }),
 
+  /**
+   * Switch to `true` once the LIS feed is live and LIS_FEED_URL / LIS_FEED_TOKEN are set in
+   * Cloudflare Pages. From then on a production build FAILS if the feed is missing, unreachable
+   * or invalid (Cloudflare keeps the last good deployment live).
+   * While `false`, a production build with no LIS_FEED_URL simply leaves out the Tests & prices
+   * pages, so the one-page site keeps deploying.
+   * ASSUMPTION: added in Phase 2 because the LIS feed goes live after the website's Step 1.
+   */
+  liveCatalogue: false,
+
   /** Profiles for JSON-LD sameAs and footer links. Leave empty until they exist. */
   social: {
     googleBusinessProfile: '',

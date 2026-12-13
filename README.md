@@ -23,6 +23,19 @@ pnpm dev           # http://localhost:4321
 - All visible text: [src/i18n/en.json](src/i18n/en.json).
 - Images: [src/assets/](src/assets/). Files named `PLACEHOLDER-*` must be replaced before the full launch; the build lists those still in use.
 
+## Tests & prices (LIS feed)
+
+Tests and prices come only from the LIS feed ([src/lib/lis-feed.ts](src/lib/lis-feed.ts)), read once per build.
+
+| Situation                                    | What the build does                                                                                                       |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`, or `LIS_FEED_FIXTURE=1`          | Uses `fixtures/catalogue.sample.json` and shows a SAMPLE DATA ribbon. Refused on the production branch.                   |
+| `LIS_FEED_URL` + `LIS_FEED_TOKEN` set        | Fetches the feed. Any error (unreachable, 401, invalid data) **fails the build**, so Cloudflare keeps the last good site. |
+| Neither, `liveCatalogue: false` in `site.ts` | Leaves out `/tests` (the one-page site keeps deploying).                                                                  |
+| Neither, `liveCatalogue: true`               | Fails the build.                                                                                                          |
+
+`pnpm test` runs the feed tests.
+
 ## Cloudflare Pages build settings
 
 | Setting                | Value                                                                                        |

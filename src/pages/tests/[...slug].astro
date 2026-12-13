@@ -1,0 +1,95 @@
+---
+/**
+ * /tests and /tests/[slug], both from the LIS feed.
+ * One rest route so that, when there is no catalogue (site.liveCatalogue is false and no feed
+ * is configured), neither page is built: no empty price list is ever published.
+ * A slug that disappears from the feed is simply not built (404). Renamed tests: add a line
+ * to public/_redirects.
+ */
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TestsIndex from '../../components/tests/TestsIndex.astro';
+import TestDetail from '../../components/tests/TestDetail.astro';
+import { getCatalogue, type Service } from '../../lib/lis-feed';
+import { site } from '../../config/site';
+import { breadcrumbJsonLd, fitTitle } from '../../lib/seo';
+import { formatNaira, formatTurnaround } from '../../lib/format';
+import { goHref } from '../../lib/links';
+import { t } from '../../i18n';
+
+export const getStaticPaths = (async () => {
+  const catalogue = await getCatalogue();
+  if (!catalogue) return [];
+  return [
+    { params: { slug: undefined }, props: { catalogue, service: null as Service | null } },
+    ...catalogue.services.map((service) => ({
+      params: { slug: service.slug },
+      props: { catalogue, service: service as Service | null },
+    })),
+  ];
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { catalogue, service } = Astro.props as Props;
+
+const suffix = t('meta.titleSuffix');
+const city = site.city;
+const home = { label: t('nav.home'), href: '/' };
+const testsCrumb = { label: t('nav.tests'), href: '/tests' };
+
+let title: string;
+let description: string;
+let jsonLd: object[];
+let breadcrumbs: { label: string; href: string }[] = [];
+
+if (service) {
+  const s = service;
+  const path = `/tests/${s.slug}`;
+  breadcrumbs = [home, testsCrumb, { label: s.name, href: path }];
+  title = fitTitle(
+    [
+      t('meta.test.titleLong', { name: s.name }),
+      t('meta.test.titleShort', { name: s.name }),
+      s.name,
+    ],
+    suffix,
+  );
+  const tat = formatTurnaround(s.turnaround_hours);
+  description = t('meta.test.description', {
+    name: s.name,
+    city,
+    price: formatNaira(s.price),
+    extra: tat ? `${tat}. ` : '',
+  });
+  const url = new URL(path, site.url).href;
+  jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'MedicalTest',
+      name: s.name,
+      ...(s.description ? { description: s.description } : {}),
+      url,
+      offers: {
+        '@type': 'Offer',
+        price: s.price,
+        priceCurrency: 'NGN',
+        url: new URL(goHref('book', { service: s.code }), site.url).href,
+        seller: { '@id': `${site.url}/#organization` },
+      },
+    },
+    breadcrumbJsonLd(breadcrumbs, site.url),
+  ];
+} else {
+  title = fitTitle([t('meta.tests.title', { city }), t('nav.tests')], suffix);
+  description = t('meta.tests.description', { city });
+  jsonLd = [breadcrumbJsonLd([home, testsCrumb], site.url)];
+}
+---
+
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  {service ? (
+    <TestDetail service={service} catalogue={catalogue} breadcrumbs={breadcrumbs} />
+  ) : (
+    <TestsIndex catalogue={catalogue} />
+  )}
+</BaseLayout>

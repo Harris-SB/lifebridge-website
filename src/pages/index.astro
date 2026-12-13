@@ -16,17 +16,12 @@ import heroSrc from '../assets/PLACEHOLDER-hero.jpg';
 import mapSrc from '../assets/PLACEHOLDER-map.jpg';
 import { site } from '../config/site';
 import { goHref } from '../lib/links';
+import { getCatalogue } from '../lib/lis-feed';
 import { t } from '../i18n';
 
 const city = site.city;
 
-// In-page navigation for the one-pager.
-const anchors = [
-  { href: '#what-we-do', label: t('nav.whatWeDo') },
-  { href: '#how-it-works', label: t('nav.howItWorks') },
-  { href: '#results', label: t('nav.results') },
-  { href: '#find-us', label: t('nav.findUs') },
-];
+const catalogue = await getCatalogue();
 
 // Hero: one format (WebP) so the preload matches exactly what the browser downloads.
 const heroSizes = '(min-width: 1024px) 560px, 100vw';
@@ -62,9 +57,6 @@ const a = site.address;
 <BaseLayout
   title={t('meta.home.title', { city })}
   description={t('meta.home.description', { city })}
-  nav={anchors}
-  footerLinks={anchors}
-  privacyHref="#privacy"
 >
   <link
     slot="head"
@@ -89,6 +81,11 @@ const a = site.address;
           <Button href={goHref('book')} icon="calendar-check">
             {t('cta.book')}
           </Button>
+          {catalogue && (
+            <Button href="/tests" variant="secondary" icon="flask-conical">
+              {t('cta.seeTests')}
+            </Button>
+          )}
           <WhatsAppButton />
           <Button href="#results" variant="secondary" icon="shield-check">
             {t('cta.checkResults')}
