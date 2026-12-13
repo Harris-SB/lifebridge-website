@@ -1,0 +1,20 @@
+---
+import Button from './Button.astro';
+import { goHref } from '../lib/links';
+import { t } from '../i18n';
+
+interface Props {
+  /** Pre-filled message; defaults to the general enquiry text. */
+  text?: string;
+  variant?: 'primary' | 'secondary' | 'light';
+  size?: 'md' | 'sm';
+  class?: string;
+}
+
+const { text, variant = 'secondary', size = 'md', class: className } = Astro.props;
+const href = goHref('whatsapp', text ? { text } : undefined);
+---
+
+<Button href={href} variant={variant} size={size} icon="message-circle" class={className}>
+  <slot>{t('cta.whatsapp')}</slot>
+</Button>

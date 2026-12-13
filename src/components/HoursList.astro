@@ -1,0 +1,25 @@
+---
+import { site } from '../config/site';
+import { hoursRows } from '../lib/hours';
+
+interface Props {
+  tone?: 'light' | 'dark';
+}
+
+const { tone = 'light' } = Astro.props;
+const dark = tone === 'dark';
+---
+
+<dl class="space-y-1">
+  {hoursRows().map((row) => (
+    <div class="flex flex-wrap justify-between gap-x-4">
+      <dt class:list={[dark ? 'text-navy-200' : 'text-slate']}>{row.label}</dt>
+      <dd class="font-semibold">{row.value}</dd>
+    </div>
+  ))}
+</dl>
+{site.hours.publicHolidays && (
+  <p class:list={['mt-2 text-sm', dark ? 'text-navy-200' : 'text-grey']}>
+    {site.hours.publicHolidays}
+  </p>
+)}

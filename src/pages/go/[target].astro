@@ -1,0 +1,78 @@
+---
+/**
+ * Click counting for outbound CTAs. Cloudflare Web Analytics has no click events, so every
+ * outbound button links here: this page loads (counted as a page view of /go/book etc.),
+ * waits briefly so the beacon can send, then location.replace()s to the real target.
+ * Never linked from the sitemap; noindex.
+ */
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { goTargets, type GoTarget } from '../../lib/links';
+import { t } from '../../i18n';
+
+export const getStaticPaths = (() =>
+  (Object.keys(goTargets) as GoTarget[]).map((target) => ({
+    params: { target },
+    props: { url: goTargets[target].url, forward: goTargets[target].forward },
+  }))) satisfies GetStaticPaths;
+
+const { url, forward } = Astro.props;
+---
+
+<BaseLayout title={t('meta.go.title')} description="" noindex bare>
+  <noscript slot="head">
+    <meta http-equiv="refresh" content={`0;url=${url}`} />
+  </noscript>
+  <div class="container-site flex min-h-dvh flex-col items-center justify-center gap-4 text-center">
+    <img
+      src="/brand/logo/lifebridge-primary.svg"
+      alt={t('meta.logoAlt')}
+      width="560"
+      height="88"
+      class="h-9 w-auto"
+    />
+    <p class="text-lg text-slate" aria-live="polite">
+      {t('go.taking')}
+    </p>
+    <a
+      id="go-link"
+      href={url}
+      data-forward={forward.join(',')}
+      class="inline-flex min-h-11 items-center font-semibold text-teal underline"
+    >
+      {t('go.fallback')}
+    </a>
+  </div>
+</BaseLayout>
+
+<script>
+  // Allowed shapes for forwarded query values (e.g. ?service=FBC, ?text=Hello…).
+  const PATTERNS: Record<string, RegExp> = {
+    service: /^[A-Za-z0-9._-]{1,40}$/,
+    package: /^[A-Za-z0-9._-]{1,40}$/,
+    text: /^\P{Cc}{1,500}$/u,
+  };
+
+  const link = document.getElementById('go-link') as HTMLAnchorElement | null;
+  if (link) {
+    const target = new URL(link.href);
+    const incoming = new URLSearchParams(location.search);
+    for (const name of (link.dataset.forward ?? '').split(',').filter(Boolean)) {
+      const value = incoming.get(name);
+      if (value && PATTERNS[name]?.test(value)) target.searchParams.set(name, value);
+    }
+    link.href = target.href;
+
+    // Give the analytics beacon ~300 ms after load, but never wait more than 1.5 s overall.
+    let done = false;
+    const go = () => {
+      if (done) return;
+      done = true;
+      location.replace(target.href);
+    };
+    const afterLoad = () => setTimeout(go, 300);
+    if (document.readyState === 'complete') afterLoad();
+    else addEventListener('load', afterLoad, { once: true });
+    setTimeout(go, 1500);
+  }
+</script>

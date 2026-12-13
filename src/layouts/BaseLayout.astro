@@ -1,0 +1,117 @@
+---
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import Header, { type NavItem } from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import FloatingWhatsApp from '../components/FloatingWhatsApp.astro';
+import shareImageSrc from '../assets/PLACEHOLDER-share.jpg';
+import { site } from '../config/site';
+import { t } from '../i18n';
+import { jsonLdString, organizationJsonLd } from '../lib/seo';
+
+interface Props {
+  /** Page title without the suffix; the suffix is added here. Keep the whole thing ≤ 60 chars. */
+  title: string;
+  description: string;
+  /** Extra JSON-LD objects for this page (e.g. MedicalTest, FAQPage). */
+  jsonLd?: object[];
+  /** For utility pages (/go/*, 404). */
+  noindex?: boolean;
+  /** Hide header/footer chrome (used by /go/* redirect pages). */
+  bare?: boolean;
+  nav?: NavItem[];
+  footerLinks?: NavItem[];
+  privacyHref?: string;
+  termsHref?: string;
+}
+
+const {
+  title,
+  description,
+  jsonLd = [],
+  noindex = false,
+  bare = false,
+  nav,
+  footerLinks,
+  privacyHref,
+  termsHref,
+} = Astro.props;
+
+const fullTitle = `${title} ${t('meta.titleSuffix')}`;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+
+const share = await getImage({ src: shareImageSrc, width: 1200, height: 630, format: 'jpg' });
+const shareUrl = new URL(share.src, site.url).href;
+const logoUrl = new URL('/icon-512.png', site.url).href;
+
+const structuredData = [organizationJsonLd(logoUrl, shareUrl), ...jsonLd];
+---
+
+<!doctype html>
+<html lang="en-NG">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+
+    <link
+      rel="preload"
+      href="/fonts/Manrope-Variable.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <slot name="head" />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#0F5E73" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_NG" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={shareUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={site.name} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareUrl} />
+
+    {!noindex && (
+      <script type="application/ld+json" set:html={jsonLdString(structuredData)} is:inline />
+    )}
+    <!--
+      Cloudflare Web Analytics: switched on in the Pages project (automatic setup), which adds
+      its own beacon script. No cookies, so no cookie banner. Nothing to add here.
+    -->
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    {!bare && (
+      <a
+        href="#main"
+        class="sr-only z-50 rounded-lg bg-teal px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        {t('a11y.skipToContent')}
+      </a>
+    )}
+    {!bare && <Header nav={nav} />}
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    {!bare && (
+      <>
+        <Footer links={footerLinks} privacyHref={privacyHref} termsHref={termsHref} />
+        <FloatingWhatsApp />
+      </>
+    )}
+  </body>
+</html>

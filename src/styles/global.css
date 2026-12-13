@@ -1,0 +1,131 @@
+@import 'tailwindcss';
+
+/*
+ * Manrope, self-hosted (no Google Fonts request).
+ * Manrope-Variable.woff2 is a Latin subset of the brand kit's Manrope-Variable.ttf
+ * (all weights kept; made with fontTools pyftsubset). The TTF stays as the fallback source.
+ */
+@font-face {
+  font-family: 'Manrope';
+  src:
+    url('/fonts/Manrope-Variable.woff2') format('woff2'),
+    url('/fonts/Manrope-Variable.ttf') format('truetype');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
+ * Arial sized to match Manrope's metrics, so text doesn't jump when Manrope arrives.
+ * Measured from the font files: average lowercase width Manrope 0.4496 em vs Arial 0.4470 em;
+ * Manrope ascent 1.066 em, descent 0.300 em, line gap 0.
+ */
+@font-face {
+  font-family: 'Manrope Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Helvetica');
+  size-adjust: 100.6%;
+  ascent-override: 106%;
+  descent-override: 29.8%;
+  line-gap-override: 0%;
+}
+
+@theme {
+  --font-sans: 'Manrope', 'Manrope Fallback', 'Inter', 'Segoe UI', Arial, sans-serif;
+
+  /* Brand colours (docs/brand-kit/tokens). Anchors: teal-600, navy-800, aqua-500. */
+  --color-teal: #0f5e73;
+  --color-navy: #12314a;
+  --color-aqua: #35a69e;
+  --color-slate: #4e5a61;
+  --color-grey: #6b777d;
+  --color-mist: #eef4f4;
+  --color-aqua-light: #8dd0d2;
+  /* Form error text only. Red means "abnormal" in the brand: never use it elsewhere. */
+  --color-error: #c43338;
+
+  --color-teal-50: #f0f8fb;
+  --color-teal-100: #e0f0f6;
+  --color-teal-200: #c4e2ed;
+  --color-teal-300: #9ecddd;
+  --color-teal-400: #72afc4;
+  --color-teal-500: #40869c;
+  --color-teal-600: #0f5e73;
+  --color-teal-700: #044c5f;
+  --color-teal-800: #003b4a;
+  --color-teal-900: #012b36;
+  --color-teal-950: #011b23;
+
+  --color-navy-50: #f2f7fc;
+  --color-navy-100: #e4eef8;
+  --color-navy-200: #ccdff0;
+  --color-navy-300: #abc8e2;
+  --color-navy-400: #85a9c9;
+  --color-navy-500: #6289ac;
+  --color-navy-600: #446b8c;
+  --color-navy-700: #2a4d6b;
+  --color-navy-800: #12314a;
+  --color-navy-900: #082338;
+  --color-navy-950: #031625;
+
+  --color-aqua-50: #eefaf8;
+  --color-aqua-100: #dbf3f0;
+  --color-aqua-200: #bce7e2;
+  --color-aqua-300: #8ed3cd;
+  --color-aqua-400: #59b7af;
+  --color-aqua-500: #35a69e;
+  --color-aqua-600: #0b8b84;
+  --color-aqua-700: #086f69;
+  --color-aqua-800: #02544f;
+  --color-aqua-900: #033a37;
+  --color-aqua-950: #002220;
+
+  --shadow-card: 0 1px 2px rgb(18 49 74 / 0.06), 0 8px 24px rgb(18 49 74 / 0.08);
+  --container-site: 75rem; /* ~1200px */
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem; /* sticky header */
+  }
+  body {
+    @apply bg-white font-sans text-navy antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply text-navy;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-teal);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-aqua-light);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@utility container-site {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--container-site);
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+}
+
+@utility eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}

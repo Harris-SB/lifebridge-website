@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "titleSuffix": "· Life Bridge Diagnostic Centre",
+    "home": {
+      "title": "Lab tests & scans in {city}",
+      "description": "Laboratory tests and medical imaging in {city}. Book online or walk in, and get your results securely by WhatsApp or email."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "We couldn't find that page."
+    },
+    "go": {
+      "title": "Opening…"
+    },
+    "logoAlt": "Life Bridge Diagnostic Centre"
+  },
+  "a11y": {
+    "skipToContent": "Skip to main content",
+    "home": "Life Bridge Diagnostic Centre, home",
+    "mainNav": "Main",
+    "footerNav": "Footer",
+    "opensWhatsApp": "Chat with us on WhatsApp",
+    "menuOpen": "Open menu",
+    "menuClose": "Close menu"
+  },
+  "cta": {
+    "book": "Book a test",
+    "whatsapp": "Chat on WhatsApp",
+    "whatsappShort": "WhatsApp",
+    "call": "Call {phone}",
+    "checkResults": "Check my results",
+    "directions": "Get directions",
+    "email": "Email us"
+  },
+  "whatsapp": {
+    "prefill": "Hello Life Bridge, I'd like to ask about…"
+  },
+  "nav": {
+    "whatWeDo": "What we do",
+    "howItWorks": "How it works",
+    "results": "Results",
+    "findUs": "Find us",
+    "privacy": "Privacy",
+    "terms": "Terms"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Laboratory tests and imaging in {city}",
+      "title": "Clear answers, close to home.",
+      "lead": "Laboratory tests and medical scans under one roof. Book online or walk in, and get your results securely by WhatsApp or email.",
+      "imageAlt": "Placeholder image: the reception at Life Bridge Diagnostic Centre will be shown here."
+    },
+    "whatWeDo": {
+      "title": "What we do",
+      "lead": "Everyday tests and scans, done carefully and explained clearly.",
+      "items": {
+        "blood": {
+          "title": "Blood tests",
+          "text": "Full blood count, blood group, genotype and more."
+        },
+        "chemistry": {
+          "title": "Chemistry and hormones",
+          "text": "Blood sugar, cholesterol, kidney, liver and thyroid checks."
+        },
+        "infection": {
+          "title": "Infection and urine tests",
+          "text": "Malaria, typhoid, urine and stool tests, and cultures."
+        },
+        "ultrasound": {
+          "title": "Ultrasound",
+          "text": "Pregnancy, abdominal and pelvic scans."
+        },
+        "xray": {
+          "title": "X-ray",
+          "text": "Chest and bone X-rays, reported by a radiologist."
+        },
+        "checkups": {
+          "title": "Health checks",
+          "text": "Packages of tests for a regular check-up or work medicals."
+        }
+      }
+    },
+    "howItWorks": {
+      "title": "How a visit works",
+      "steps": {
+        "book": {
+          "title": "Book or walk in",
+          "text": "Book online to pick a time, or just come in during opening hours."
+        },
+        "pay": {
+          "title": "Pay at reception",
+          "text": "You'll get a receipt with a QR code. Keep it: it's the key to your results."
+        },
+        "sample": {
+          "title": "Sample or scan",
+          "text": "We take your sample or do your scan in a private room."
+        },
+        "results": {
+          "title": "Get your results",
+          "text": "We send a secure link by WhatsApp or email as soon as your results are ready."
+        }
+      }
+    },
+    "location": {
+      "title": "Find us",
+      "address": "Address",
+      "hours": "Opening hours",
+      "contact": "Contact",
+      "mapAlt": "Map showing where Life Bridge Diagnostic Centre is. Opens Google Maps."
+    }
+  },
+  "results": {
+    "title": "Check my results",
+    "lead": "Your results are private, so this website never asks for your details or shows results.",
+    "steps": {
+      "qr": "Scan the QR code on your receipt.",
+      "link": "Or open the link in your WhatsApp or email message.",
+      "lost": "Lost both? Call or WhatsApp us and we'll help."
+    }
+  },
+  "hours": {
+    "weekdays": "Monday to Friday",
+    "saturday": "Saturday",
+    "sunday": "Sunday",
+    "closed": "Closed",
+    "range": "{opens} to {closes}"
+  },
+  "privacy": {
+    "title": "Privacy",
+    "draft": "DRAFT: awaiting approval",
+    "text": "This website does not use cookies or advertising trackers. We count visits with Cloudflare Web Analytics, which does not use cookies or identify you. If you call, WhatsApp or email us, we use what you send only to reply to you. We handle personal data in line with the Nigeria Data Protection Act 2023. To ask about your data, email {email}."
+  },
+  "footer": {
+    "resultsNote": "Results are only shared via your receipt QR code or our secure link.",
+    "copyright": "© {year} Life Bridge Diagnostic Centre"
+  },
+  "go": {
+    "taking": "Taking you there now…",
+    "fallback": "If nothing happens, tap here to continue."
+  },
+  "notFound": {
+    "title": "We couldn't find that page",
+    "text": "The link may be old or mistyped.",
+    "home": "Go to the home page"
+  }
+}
