@@ -10,6 +10,11 @@ updates:
       tooling:
         patterns:
           ['eslint*', '@eslint/*', 'typescript-eslint', 'prettier*', 'typescript', 'wrangler']
+    ignore:
+      # @astrojs/check (typescript ^5 || ^6) and typescript-eslint (<6.1) don't support
+      # TypeScript 7 yet. Remove this once both list 7 in their peerDependencies.
+      - dependency-name: 'typescript'
+        versions: ['>=7.0.0']
   - package-ecosystem: github-actions
     directory: /
     schedule:
