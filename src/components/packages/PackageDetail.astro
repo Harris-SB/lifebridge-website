@@ -1,0 +1,162 @@
+---
+/** /packages/[slug]: one package in full, with Book this package. */
+import Breadcrumbs from '../Breadcrumbs.astro';
+import Button from '../Button.astro';
+import Icon from '../Icon.astro';
+import WhatsAppButton from '../WhatsAppButton.astro';
+import PackagePrice from './PackagePrice.astro';
+import PackageCard from './PackageCard.astro';
+import PackageExpiry from './PackageExpiry.astro';
+import PriceNote from '../tests/PriceNote.astro';
+import type { LoadedCatalogue, Package } from '../../lib/lis-feed';
+import { formatDate, formatNaira } from '../../lib/format';
+import { goHref } from '../../lib/links';
+import { t } from '../../i18n';
+
+interface Props {
+  pkg: Package;
+  packages: Package[];
+  catalogue: LoadedCatalogue;
+  breadcrumbs: { label: string; href: string }[];
+}
+
+const { pkg, packages, catalogue, breadcrumbs } = Astro.props;
+
+// Link included tests to their pages when the test is public (has a slug that was built).
+const services = new Map(catalogue.services.map((s) => [s.slug, s]));
+const includes = pkg.includes.map((item) => {
+  const service = item.slug ? services.get(item.slug) : undefined;
+  return {
+    ...item,
+    href: service ? `/tests/${service.slug}` : null,
+    price: service?.price ?? null,
+  };
+});
+const others = packages.filter((p) => p.slug !== pkg.slug).slice(0, 3);
+---
+
+<div data-package-page data-ends-on={pkg.ends_on ?? undefined}>
+  <section class="bg-mist">
+    <div class="container-site pt-4 pb-12 sm:pb-16">
+      <Breadcrumbs items={breadcrumbs} />
+      <h1 class="mt-6 text-4xl font-extrabold tracking-tight sm:text-5xl">{pkg.name}</h1>
+      {pkg.summary && <p class="mt-4 max-w-2xl text-lg text-slate">{pkg.summary}</p>}
+    </div>
+  </section>
+
+  <!-- Shown by PackageExpiry if this offer has ended and the site hasn't been rebuilt yet. -->
+  <div class="container-site pt-10" data-ended-notice hidden>
+    <div class="rounded-xl border-2 border-navy-200 bg-white p-6">
+      <p class="text-lg font-semibold">
+        {pkg.ends_on && t('packages.ended', { date: formatDate(pkg.ends_on) })}
+      </p>
+      <p class="mt-2 text-slate">{t('packages.endedHelp')}</p>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <Button href="/packages">{t('cta.allPackages')}</Button>
+        <Button href="/tests" variant="secondary">
+          {t('cta.seeTests')}
+        </Button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Price card first in the HTML so it sits right under the title on mobile. -->
+  <div class="container-site grid gap-10 py-12 sm:py-16 lg:grid-cols-[1fr_380px]">
+    <aside
+      class="lg:sticky lg:top-28 lg:col-start-2 lg:row-start-1 lg:self-start"
+      aria-labelledby="price-title"
+      data-active-only
+    >
+      <div class="rounded-xl border border-navy-100 bg-white p-6 shadow-card">
+        <h2 id="price-title" class="text-sm text-slate">
+          {t('packages.packagePrice')}
+        </h2>
+        <PackagePrice pkg={pkg} size="lg" />
+        {pkg.ends_on && (
+          <p class="mt-3 text-sm text-slate">
+            {t('packages.validUntil', { date: formatDate(pkg.ends_on) })}
+          </p>
+        )}
+        <div class="mt-6 grid gap-3">
+          <Button href={goHref('book', { package: pkg.code })} icon="calendar-check">
+            {t('cta.bookPackage')}
+          </Button>
+          <WhatsAppButton text={t('whatsapp.aboutPackage', { name: pkg.name })} />
+        </div>
+        <PriceNote generatedAt={catalogue.generated_at} class="mt-6" />
+      </div>
+    </aside>
+
+    <div class="space-y-10 lg:col-start-1 lg:row-start-1">
+      <section aria-labelledby="includes-title">
+        <h2 id="includes-title" class="text-2xl font-semibold">
+          {t('packages.includes')}
+        </h2>
+        <ul class="mt-4 max-w-2xl divide-y divide-navy-100 rounded-xl border border-navy-100 bg-white">
+          {includes.map((item) => (
+            <li class="relative flex items-center gap-3 p-4">
+              <Icon name="check" size={20} class="text-aqua" />
+              <span class="flex-1">
+                {item.href ? (
+                  <a
+                    href={item.href}
+                    class="font-semibold text-navy after:absolute after:inset-0 hover:text-teal hover:underline"
+                  >
+                    {item.name}
+                  </a>
+                ) : (
+                  <span class="font-semibold">{item.name}</span>
+                )}
+              </span>
+              {item.price !== null && (
+                <span class="text-sm whitespace-nowrap text-slate tabular-nums">
+                  {formatNaira(item.price)}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {pkg.description && (
+        <section aria-labelledby="about-title">
+          <h2 id="about-title" class="text-2xl font-semibold">
+            {t('packages.about')}
+          </h2>
+          <p class="mt-3 max-w-2xl text-lg text-slate">{pkg.description}</p>
+        </section>
+      )}
+
+      {pkg.preparation && (
+        <section aria-labelledby="prep-title">
+          <h2 id="prep-title" class="text-2xl font-semibold">
+            {t('packages.preparation')}
+          </h2>
+          <p class="mt-3 max-w-2xl text-lg text-slate">{pkg.preparation}</p>
+        </section>
+      )}
+    </div>
+  </div>
+
+  {others.length > 0 && (
+    <section
+      class="bg-mist py-12 sm:py-16"
+      aria-labelledby="other-title"
+      data-package-group
+      data-hide-when-empty
+    >
+      <div class="container-site">
+        <h2 id="other-title" class="text-2xl font-semibold">
+          {t('packages.other')}
+        </h2>
+        <div class="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {others.map((p) => (
+            <PackageCard pkg={p} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</div>
+
+<PackageExpiry />

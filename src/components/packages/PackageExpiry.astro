@@ -1,0 +1,38 @@
+---
+/**
+ * Safety net (CLAUDE.md, "The LIS feed"): the LIS rebuilds the site nightly and whenever a
+ * package changes, but if a rebuild is missed, an ended package must not stay on show.
+ * In the browser, using today's date in Africa/Lagos:
+ * - [data-ends-on] cards whose end date has passed are hidden;
+ * - [data-package-group] containers left with no visible card either show their
+ *   [data-when-empty] element, or are hidden entirely if they have data-hide-when-empty;
+ * - on a package page ([data-package-page][data-ends-on]), [data-active-only] parts are hidden
+ *   and [data-ended-notice] is shown.
+ * Include this component once on any page that shows packages.
+ */
+---
+
+<script>
+  import { hasEnded, lagosToday } from '../../lib/packages';
+
+  const today = lagosToday();
+
+  const page = document.querySelector<HTMLElement>('[data-package-page]');
+  if (page && hasEnded(page.dataset.endsOn, today)) {
+    page.querySelectorAll<HTMLElement>('[data-active-only]').forEach((el) => (el.hidden = true));
+    page.querySelectorAll<HTMLElement>('[data-ended-notice]').forEach((el) => (el.hidden = false));
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-package-group]').forEach((group) => {
+    const cards = [...group.querySelectorAll<HTMLElement>('[data-ends-on]')];
+    cards.forEach((card) => {
+      if (hasEnded(card.dataset.endsOn, today)) card.hidden = true;
+    });
+    const all = group.querySelectorAll('article');
+    const visible = [...all].filter((el) => !(el as HTMLElement).hidden).length;
+    if (all.length > 0 && visible === 0) {
+      if (group.hasAttribute('data-hide-when-empty')) group.hidden = true;
+      group.querySelectorAll<HTMLElement>('[data-when-empty]').forEach((el) => (el.hidden = false));
+    }
+  });
+</script>

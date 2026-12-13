@@ -1,0 +1,30 @@
+---
+import type { Package } from '../../lib/lis-feed';
+import { formatNaira } from '../../lib/format';
+import { t } from '../../i18n';
+
+interface Props {
+  pkg: Package;
+  size?: 'md' | 'lg';
+}
+
+const { pkg, size = 'md' } = Astro.props;
+const discounted = pkg.normal_total > pkg.price;
+---
+
+<div class="tabular-nums">
+  {discounted && (
+    <p class="text-sm text-slate">
+      {t('packages.normalPrice')} <s class="font-semibold">{formatNaira(pkg.normal_total)}</s>
+    </p>
+  )}
+  <p class:list={['font-extrabold', size === 'lg' ? 'mt-1 text-4xl' : 'text-3xl']}>
+    <span class="sr-only">{t('packages.packagePrice')}: </span>
+    {formatNaira(pkg.price)}
+  </p>
+  {pkg.saving > 0 && (
+    <p class="mt-2 inline-block rounded-md bg-aqua-100 px-2.5 py-1 text-sm font-semibold text-aqua-900">
+      {t('packages.youSave', { amount: formatNaira(pkg.saving) })}
+    </p>
+  )}
+</div>

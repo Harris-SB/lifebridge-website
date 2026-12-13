@@ -42,7 +42,7 @@ const {
 } = Astro.props;
 
 const catalogue = await getCatalogue();
-const nav = navProp ?? mainNav(catalogue !== null);
+const nav = navProp ?? mainNav(catalogue);
 const footerLinks = footerProp ?? nav;
 
 const fullTitle = `${title} ${t('meta.titleSuffix')}`;

@@ -5,7 +5,9 @@
       "url": [
         "http://localhost/",
         "http://localhost/tests.html",
-        "http://localhost/tests/full-blood-count.html"
+        "http://localhost/tests/full-blood-count.html",
+        "http://localhost/packages.html",
+        "http://localhost/packages/executive-health-check.html"
       ],
       "numberOfRuns": 3,
       "settings": {

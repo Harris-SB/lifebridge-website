@@ -17,11 +17,20 @@ import mapSrc from '../assets/PLACEHOLDER-map.jpg';
 import { site } from '../config/site';
 import { goHref } from '../lib/links';
 import { getCatalogue } from '../lib/lis-feed';
+import { sortPackages } from '../lib/nav';
+import PackageCard from '../components/packages/PackageCard.astro';
+import PackageExpiry from '../components/packages/PackageExpiry.astro';
 import { t } from '../i18n';
 
 const city = site.city;
 
 const catalogue = await getCatalogue();
+const featured = sortPackages(catalogue?.packages ?? []).filter((p) => p.featured);
+
+// Alternate backgrounds: with featured packages, the sections after them swap tone so two
+// mist (or two white) sections never sit next to each other.
+const altTone = featured.length > 0 ? 'white' : 'mist';
+const findUsTone = featured.length > 0 ? 'mist' : 'white';
 
 // Hero: one format (WebP) so the preload matches exactly what the browser downloads.
 const heroSizes = '(min-width: 1024px) 560px, 100vw';
@@ -121,8 +130,30 @@ const a = site.address;
     </ul>
   </Section>
 
+  <!-- Featured packages (from the feed) -->
+  {featured.length > 0 && (
+    <Section
+      id="packages"
+      tone="mist"
+      title={t('packages.featuredTitle')}
+      lead={t('packages.featuredLead')}
+      data-package-group
+      data-hide-when-empty
+    >
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {featured.map((pkg) => (
+          <PackageCard pkg={pkg} />
+        ))}
+      </div>
+      <Button href="/packages" variant="secondary" icon="arrow-right" class="mt-8">
+        {t('cta.allPackages')}
+      </Button>
+      <PackageExpiry />
+    </Section>
+  )}
+
   <!-- How a visit works -->
-  <Section id="how-it-works" tone="mist" title={t('home.howItWorks.title')}>
+  <Section id="how-it-works" tone={altTone} title={t('home.howItWorks.title')}>
     <ol class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {steps.map((s, i) => (
         <li class="relative rounded-xl bg-white p-6 shadow-card">
@@ -146,14 +177,18 @@ const a = site.address;
   </Section>
 
   <!-- Check my results -->
-  <section id="results" class="bg-mist pb-16 sm:pb-24" aria-labelledby="results-title">
+  <section
+    id="results"
+    class:list={['pb-16 sm:pb-24', altTone === 'mist' ? 'bg-mist' : 'bg-white']}
+    aria-labelledby="results-title"
+  >
     <div class="container-site">
       <ResultsBox id="results-title" />
     </div>
   </section>
 
   <!-- Find us -->
-  <Section id="find-us" title={t('home.location.title')}>
+  <Section id="find-us" tone={findUsTone} title={t('home.location.title')}>
     <div class="grid gap-8 lg:grid-cols-2">
       <a
         href={goHref('maps')}
