@@ -1,0 +1,24 @@
+---
+import WhatsAppButton from './WhatsAppButton.astro';
+import Button from './Button.astro';
+import { goHref } from '../lib/links';
+import { site } from '../config/site';
+import { t } from '../i18n';
+---
+
+<section class="on-dark bg-teal py-14 text-white" aria-labelledby="cta-title">
+  <div class="container-site flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+    <div>
+      <h2 id="cta-title" class="text-3xl font-extrabold tracking-tight text-white">
+        {t('ctaBand.title')}
+      </h2>
+      <p class="mt-2 text-lg text-teal-100">{t('ctaBand.text')}</p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <WhatsAppButton variant="light" />
+      <Button href={goHref('call')} variant="light" icon="phone">
+        {t('cta.call', { phone: site.phone.display })}
+      </Button>
+    </div>
+  </div>
+</section>

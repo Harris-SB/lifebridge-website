@@ -1,36 +1,36 @@
 ---
 /**
- * Step 1: the one-page site (live before opening day, 22 Dec 2026).
- * Phase 2+ replaces this with the full home page (featured packages, departments, partners).
+ * Home page (CLAUDE.md "Pages"): hero, why choose us, featured packages, how a visit works,
+ * departments, partners teaser, location with hours, WhatsApp call to action.
  */
-import { getImage, Image } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Section from '../components/Section.astro';
 import Button from '../components/Button.astro';
-import WhatsAppButton from '../components/WhatsAppButton.astro';
 import Icon from '../components/Icon.astro';
-import ResultsBox from '../components/ResultsBox.astro';
-import ContactList from '../components/ContactList.astro';
-import HoursList from '../components/HoursList.astro';
+import LocationBlock from '../components/LocationBlock.astro';
+import CtaBand from '../components/CtaBand.astro';
+import PackageCard from '../components/packages/PackageCard.astro';
+import PackageExpiry from '../components/packages/PackageExpiry.astro';
 import heroSrc from '../assets/PLACEHOLDER-hero.jpg';
-import mapSrc from '../assets/PLACEHOLDER-map.jpg';
 import { site } from '../config/site';
 import { goHref } from '../lib/links';
 import { getCatalogue } from '../lib/lis-feed';
 import { sortPackages } from '../lib/nav';
-import PackageCard from '../components/packages/PackageCard.astro';
-import PackageExpiry from '../components/packages/PackageExpiry.astro';
 import { t } from '../i18n';
 
 const city = site.city;
-
 const catalogue = await getCatalogue();
 const featured = sortPackages(catalogue?.packages ?? []).filter((p) => p.featured);
+const hasFeatured = featured.length > 0;
 
-// Alternate backgrounds: with featured packages, the sections after them swap tone so two
-// mist (or two white) sections never sit next to each other.
-const altTone = featured.length > 0 ? 'white' : 'mist';
-const findUsTone = featured.length > 0 ? 'mist' : 'white';
+// Lab and imaging sections from the feed, for the "Browse by section" chips.
+const sections = catalogue
+  ? [...new Map(catalogue.services.map((s) => [s.section, s])).values()].map((s) => ({
+      href: s.department === 'imaging' ? '/imaging' : `/tests#section-${s.section}`,
+      label: s.section_label,
+    }))
+  : [];
 
 // Hero: one format (WebP) so the preload matches exactly what the browser downloads.
 const heroSizes = '(min-width: 1024px) 560px, 100vw';
@@ -41,6 +41,13 @@ const hero = await getImage({
   sizes: heroSizes,
   quality: 70,
 });
+
+const why = [
+  { key: 'results', icon: 'smartphone' },
+  { key: 'prices', icon: 'tag' },
+  { key: 'oneRoof', icon: 'scan-line' },
+  { key: 'private', icon: 'lock' },
+] as const;
 
 // ASSUMPTION: the six services below are typical for a lab + imaging centre. Confirm the list
 // with the centre (Phase 5 copy check); edit the text in src/i18n/en.json.
@@ -60,7 +67,9 @@ const steps = [
   { key: 'results', icon: 'file-check' },
 ] as const;
 
-const a = site.address;
+// Backgrounds alternate; the featured packages section shifts the ones after it.
+const howTone = hasFeatured ? 'white' : 'mist';
+const deptTone = hasFeatured ? 'mist' : 'white';
 ---
 
 <BaseLayout
@@ -95,8 +104,7 @@ const a = site.address;
               {t('cta.seeTests')}
             </Button>
           )}
-          <WhatsAppButton />
-          <Button href="#results" variant="secondary" icon="shield-check">
+          <Button href="/results" variant="secondary" icon="shield-check">
             {t('cta.checkResults')}
           </Button>
         </div>
@@ -115,23 +123,23 @@ const a = site.address;
     </div>
   </section>
 
-  <!-- What we do -->
-  <Section id="what-we-do" title={t('home.whatWeDo.title')} lead={t('home.whatWeDo.lead')}>
-    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {services.map((s) => (
-        <li class="rounded-xl border border-navy-100 bg-white p-6 shadow-card">
+  <!-- Why choose us -->
+  <Section id="why" title={t('home.why.title')}>
+    <ul class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      {why.map((w) => (
+        <li>
           <span class="inline-flex size-12 items-center justify-center rounded-xl bg-aqua-50 text-teal">
-            <Icon name={s.icon} size={26} />
+            <Icon name={w.icon} size={26} />
           </span>
-          <h3 class="mt-4 text-xl font-semibold">{t(`home.whatWeDo.items.${s.key}.title`)}</h3>
-          <p class="mt-2 text-slate">{t(`home.whatWeDo.items.${s.key}.text`)}</p>
+          <h3 class="mt-4 text-xl font-semibold">{t(`home.why.items.${w.key}.title`)}</h3>
+          <p class="mt-2 text-slate">{t(`home.why.items.${w.key}.text`)}</p>
         </li>
       ))}
     </ul>
   </Section>
 
   <!-- Featured packages (from the feed) -->
-  {featured.length > 0 && (
+  {hasFeatured && (
     <Section
       id="packages"
       tone="mist"
@@ -153,7 +161,7 @@ const a = site.address;
   )}
 
   <!-- How a visit works -->
-  <Section id="how-it-works" tone={altTone} title={t('home.howItWorks.title')}>
+  <Section id="how-it-works" tone={howTone} title={t('home.howItWorks.title')}>
     <ol class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {steps.map((s, i) => (
         <li class="relative rounded-xl bg-white p-6 shadow-card">
@@ -176,90 +184,66 @@ const a = site.address;
     </ol>
   </Section>
 
-  <!-- Check my results -->
-  <section
-    id="results"
-    class:list={['pb-16 sm:pb-24', altTone === 'mist' ? 'bg-mist' : 'bg-white']}
-    aria-labelledby="results-title"
+  <!-- What we do / departments -->
+  <Section
+    id="what-we-do"
+    tone={deptTone}
+    title={t('home.whatWeDo.title')}
+    lead={t('home.whatWeDo.lead')}
   >
-    <div class="container-site">
-      <ResultsBox id="results-title" />
-    </div>
-  </section>
-
-  <!-- Find us -->
-  <Section id="find-us" tone={findUsTone} title={t('home.location.title')}>
-    <div class="grid gap-8 lg:grid-cols-2">
-      <a
-        href={goHref('maps')}
-        class="block overflow-hidden rounded-xl shadow-card"
-        aria-label={t('home.location.mapAlt')}
-      >
-        <Image
-          src={mapSrc}
-          alt=""
-          widths={[480, 720, 960]}
-          sizes="(min-width: 1024px) 560px, 100vw"
-          format="webp"
-          quality={70}
-          class="aspect-[3/2] w-full object-cover"
-        />
-      </a>
-
-      <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-        <div>
-          <h3 class="eyebrow mb-3 flex items-center gap-2 text-teal">
-            <Icon name="map-pin" size={18} class="text-aqua" />
-            {t('home.location.address')}
-          </h3>
-          <address class="text-lg not-italic">
-            {site.name}
-            <br />
-            {a.street}
-            <br />
-            {a.locality}, {a.region}
-          </address>
-          <Button
-            href={goHref('maps')}
-            variant="secondary"
-            size="sm"
-            icon="navigation"
-            class="mt-4"
-          >
-            {t('cta.directions')}
-          </Button>
-        </div>
-        <div>
-          <h3 class="eyebrow mb-3 flex items-center gap-2 text-teal">
-            <Icon name="clock" size={18} class="text-aqua" />
-            {t('home.location.hours')}
-          </h3>
-          <HoursList />
-        </div>
-        <div class="sm:col-span-2 lg:col-span-1 xl:col-span-2">
-          <h3 class="eyebrow mb-3 text-teal">{t('home.location.contact')}</h3>
-          <ContactList />
-        </div>
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {services.map((s) => (
+        <li class="rounded-xl border border-navy-100 bg-white p-6 shadow-card">
+          <span class="inline-flex size-12 items-center justify-center rounded-xl bg-aqua-50 text-teal">
+            <Icon name={s.icon} size={26} />
+          </span>
+          <h3 class="mt-4 text-xl font-semibold">{t(`home.whatWeDo.items.${s.key}.title`)}</h3>
+          <p class="mt-2 text-slate">{t(`home.whatWeDo.items.${s.key}.text`)}</p>
+        </li>
+      ))}
+    </ul>
+    {sections.length > 0 && (
+      <div class="mt-10">
+        <h3 class="eyebrow mb-3 text-teal">{t('home.departments.title')}</h3>
+        <ul class="flex flex-wrap gap-2">
+          {sections.map((s) => (
+            <li>
+              <a
+                href={s.href}
+                class="inline-flex min-h-11 items-center rounded-full border border-navy-100 bg-white px-4 text-sm font-semibold text-teal hover:bg-mist"
+              >
+                {s.label}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
-    </div>
+    )}
   </Section>
 
-  <!-- Short privacy notice (NDPA 2023). Full /privacy page arrives in Phase 4. -->
-  <section
-    id="privacy"
-    class="border-t border-navy-100 bg-white py-12 pb-24 lg:pb-12"
-    aria-labelledby="privacy-title"
-  >
-    <div class="container-site">
-      <div class="max-w-3xl">
-        <h2 id="privacy-title" class="text-xl font-semibold">
-          {t('privacy.title')}
-          <span class="ml-2 rounded-md bg-mist px-2 py-1 align-middle text-xs font-semibold text-slate">
-            {t('privacy.draft')}
-          </span>
+  <!-- Partners teaser -->
+  <section class="on-dark bg-navy py-16 text-white sm:py-20" aria-labelledby="partners-title">
+    <div class="container-site grid items-center gap-8 lg:grid-cols-[1fr_auto]">
+      <div class="max-w-2xl">
+        <p class="eyebrow flex items-center gap-2 text-aqua-light">
+          <Icon name="stethoscope" size={18} />
+          {t('nav.partners')}
+        </p>
+        <h2 id="partners-title" class="mt-3 text-3xl font-extrabold tracking-tight text-white">
+          {t('home.partners.title')}
         </h2>
-        <p class="mt-3 text-slate">{t('privacy.text', { email: site.email })}</p>
+        <p class="mt-4 text-lg text-navy-100">{t('home.partners.text')}</p>
       </div>
+      <Button href="/partners" variant="light" icon="arrow-right">
+        {t('home.partners.cta')}
+      </Button>
     </div>
   </section>
+
+  <!-- Location with hours -->
+  <Section id="find-us" title={t('home.location.title')}>
+    <LocationBlock />
+  </Section>
+
+  <CtaBand />
 </BaseLayout>

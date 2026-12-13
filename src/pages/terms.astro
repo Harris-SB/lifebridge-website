@@ -1,0 +1,16 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import * as doc from '../content/terms.md';
+import { legalMeta, parseMeta } from '../lib/content';
+import { t } from '../i18n';
+
+const meta = parseMeta(legalMeta, doc.frontmatter, 'terms.md');
+---
+
+<LegalPage
+  title={t('meta.terms.title')}
+  description={t('meta.terms.description')}
+  draft={meta.draft}
+  updated={meta.updated}
+  html={await doc.compiledContent()}
+/>

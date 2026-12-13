@@ -1,0 +1,356 @@
+---
+/**
+ * Contact and partner forms (CLAUDE.md "Forms"). Posts to the Pages Function at /api/contact,
+ * which checks Turnstile and emails the centre via SendByte. Nothing is stored.
+ * Field rules match src/lib/forms/validate.ts (the server checks again; never trust the browser).
+ */
+import Icon from './Icon.astro';
+import WhatsAppButton from './WhatsAppButton.astro';
+import { FIELD_LIMITS, PARTNER_TYPES, type FormKind } from '../lib/forms/validate';
+import { turnstileSiteKey } from '../lib/env';
+import { t } from '../i18n';
+
+interface Props {
+  form: FormKind;
+  /** Pre-filled WhatsApp text for the button beside the form. */
+  whatsappText?: string;
+}
+
+const { form, whatsappText } = Astro.props;
+const id = (name: string) => `${form}-${name}`;
+const siteKey = turnstileSiteKey();
+
+type Field = {
+  name: string;
+  label: string;
+  type: 'text' | 'tel' | 'email' | 'textarea' | 'select';
+  required: boolean;
+  autocomplete?: string;
+  max: number;
+};
+
+const L = FIELD_LIMITS;
+const fields: Field[] =
+  form === 'contact'
+    ? [
+        {
+          name: 'name',
+          label: t('form.name'),
+          type: 'text',
+          required: true,
+          autocomplete: 'name',
+          max: L.name,
+        },
+        {
+          name: 'phone',
+          label: t('form.phone'),
+          type: 'tel',
+          required: true,
+          autocomplete: 'tel',
+          max: L.phone,
+        },
+        {
+          name: 'email',
+          label: t('form.email'),
+          type: 'email',
+          required: false,
+          autocomplete: 'email',
+          max: L.email,
+        },
+        {
+          name: 'message',
+          label: t('form.message'),
+          type: 'textarea',
+          required: true,
+          max: L.message,
+        },
+      ]
+    : [
+        {
+          name: 'name',
+          label: t('form.name'),
+          type: 'text',
+          required: true,
+          autocomplete: 'name',
+          max: L.name,
+        },
+        {
+          name: 'organisation',
+          label: t('form.organisation'),
+          type: 'text',
+          required: true,
+          autocomplete: 'organization',
+          max: L.organisation,
+        },
+        {
+          name: 'role',
+          label: t('form.role'),
+          type: 'text',
+          required: true,
+          autocomplete: 'organization-title',
+          max: L.role,
+        },
+        { name: 'type', label: t('form.type'), type: 'select', required: true, max: 20 },
+        {
+          name: 'phone',
+          label: t('form.phone'),
+          type: 'tel',
+          required: true,
+          autocomplete: 'tel',
+          max: L.phone,
+        },
+        {
+          name: 'email',
+          label: t('form.email'),
+          type: 'email',
+          required: true,
+          autocomplete: 'email',
+          max: L.email,
+        },
+        {
+          name: 'message',
+          label: t('form.message'),
+          type: 'textarea',
+          required: true,
+          max: L.message,
+        },
+      ];
+
+const errorText: Record<string, string> = {
+  name: t('form.errors.name'),
+  phone: t('form.errors.phone'),
+  email: t('form.errors.email'),
+  message: t('form.errors.message'),
+  organisation: t('form.errors.organisation'),
+  role: t('form.errors.role'),
+  type: t('form.errors.type'),
+};
+
+const inputClass =
+  'mt-2 block w-full rounded-xl border-2 border-navy-200 bg-white px-4 py-3 text-base text-navy focus:border-teal aria-[invalid=true]:border-error';
+---
+
+<div class="grid gap-8 lg:grid-cols-[1fr_260px]">
+  <form
+    action="/api/contact"
+    method="post"
+    novalidate
+    class="rounded-xl border border-navy-100 bg-white p-6 shadow-card sm:p-8"
+    data-contact-form
+    data-msg-sending={t('form.sending')}
+    data-msg-success={t('form.success')}
+    data-msg-failure={t('form.failure')}
+    data-msg-summary={t('form.errorSummary')}
+    data-msg-turnstile={t('form.errors.turnstile')}
+  >
+    <input type="hidden" name="form" value={form} />
+
+    <noscript>
+      <p class="mb-6 rounded-lg bg-mist p-4 font-semibold">{t('form.noscript')}</p>
+    </noscript>
+
+    <p class="mb-6 font-semibold text-error" role="alert" data-summary hidden></p>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      {fields.map((f) => (
+        <div class:list={[(f.type === 'textarea' || f.name === 'name') && 'sm:col-span-2']}>
+          <label for={id(f.name)} class="font-semibold">
+            {f.label}{' '}
+            <span class="font-normal text-slate">
+              ({f.required ? t('form.required') : t('form.optional')})
+            </span>
+          </label>
+          {f.type === 'textarea' ? (
+            <textarea
+              id={id(f.name)}
+              name={f.name}
+              rows="5"
+              maxlength={f.max}
+              required={f.required}
+              aria-describedby={id(`${f.name}-error`)}
+              class={inputClass}
+            />
+          ) : f.type === 'select' ? (
+            <select
+              id={id(f.name)}
+              name={f.name}
+              required
+              aria-describedby={id(`${f.name}-error`)}
+              class={inputClass}
+            >
+              <option value="">{t('form.typeChoose')}</option>
+              {PARTNER_TYPES.map((p) => (
+                <option value={p}>{t(`form.types.${p}`)}</option>
+              ))}
+            </select>
+          ) : (
+            <input
+              id={id(f.name)}
+              name={f.name}
+              type={f.type}
+              maxlength={f.max}
+              autocomplete={f.autocomplete}
+              inputmode={f.type === 'tel' ? 'tel' : undefined}
+              required={f.required}
+              aria-describedby={id(`${f.name}-error`)}
+              class={inputClass}
+            />
+          )}
+          <p id={id(`${f.name}-error`)} class="mt-1.5 text-sm font-semibold text-error" hidden>
+            {errorText[f.name]}
+          </p>
+        </div>
+      ))}
+    </div>
+
+    <!-- Honeypot: hidden from people, filled in by bots. -->
+    <div class="absolute -left-[9999px]" aria-hidden="true">
+      <label for={id('website')}>{t('form.honeypot')}</label>
+      <input id={id('website')} type="text" name="website" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="cf-turnstile mt-6" data-sitekey={siteKey} data-action={form}></div>
+
+    <button
+      type="submit"
+      class="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-teal bg-teal px-6 font-semibold text-white hover:border-teal-700 hover:bg-teal-700 disabled:opacity-60"
+    >
+      {t('form.submit')}
+    </button>
+
+    <p class="mt-4 font-semibold" aria-live="polite" data-status></p>
+
+    <p class="mt-6 border-t border-navy-100 pt-4 text-sm text-slate">
+      {t('form.privacyNote')}
+      <a href="/privacy" class="font-semibold text-teal underline">
+        {t('form.privacyLink')}
+      </a>
+      .
+    </p>
+  </form>
+
+  <aside class="rounded-xl bg-mist p-6 lg:self-start">
+    <Icon name="message-circle" size={28} class="text-teal" />
+    <p class="mt-3 text-lg font-semibold">{t('form.orWhatsApp')}</p>
+    <WhatsAppButton text={whatsappText} variant="primary" class="mt-4 w-full" />
+  </aside>
+</div>
+
+<!-- Explicit render so the widget can switch to "compact" on very narrow screens (flexible needs 300 px). -->
+<script
+  src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=lbTurnstileReady"
+  async
+  defer
+  is:inline
+></script>
+
+<script>
+  type TurnstileApi = {
+    reset: (el?: Element) => void;
+    render: (el: Element, opts: Record<string, string>) => string | undefined;
+  };
+  type TurnstileWindow = { turnstile?: TurnstileApi; lbTurnstileReady?: () => void };
+  const w = window as unknown as TurnstileWindow;
+  const turnstile = () => w.turnstile;
+
+  // Render each widget once Turnstile has loaded, whichever script runs first.
+  function renderWidgets() {
+    const api = turnstile();
+    if (!api) return;
+    document.querySelectorAll<HTMLElement>('.cf-turnstile:not([data-rendered])').forEach((el) => {
+      el.dataset.rendered = '';
+      api.render(el, {
+        sitekey: el.dataset.sitekey ?? '',
+        action: el.dataset.action ?? '',
+        size: el.clientWidth < 300 ? 'compact' : 'flexible',
+      });
+    });
+  }
+  w.lbTurnstileReady = renderWidgets;
+  renderWidgets();
+
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const PHONE = /^[+()\-\s\d]{7,20}$/;
+
+  function fieldValid(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement): boolean {
+    const v = el.value.trim();
+    if (!v) return !el.required;
+    if (el.name === 'email') return EMAIL.test(v);
+    if (el.name === 'phone') return PHONE.test(v) && (v.match(/\d/g)?.length ?? 0) >= 7;
+    if (el.name === 'message') return v.length >= 5;
+    return v.length >= 2 || el.tagName === 'SELECT';
+  }
+
+  document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach((form) => {
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const summary = form.querySelector<HTMLElement>('[data-summary]')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const buttonText = button.textContent;
+    const inputs = [
+      ...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(
+        'input[required], input[name="email"], textarea, select',
+      ),
+    ];
+
+    const showError = (el: Element, show: boolean) => {
+      el.setAttribute('aria-invalid', String(show));
+      const msg = document.getElementById(el.getAttribute('aria-describedby') ?? '');
+      if (msg) msg.hidden = !show;
+    };
+    // Clear a field's error as soon as the person fixes it. This runs on input, not blur: on blur the
+    // error text would vanish as they tap Send, moving the button out from under their finger.
+    inputs.forEach((el) =>
+      ['input', 'change'].forEach((type) =>
+        el.addEventListener(type, () => {
+          if (el.getAttribute('aria-invalid') === 'true' && fieldValid(el)) showError(el, false);
+        }),
+      ),
+    );
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      status.textContent = '';
+      summary.hidden = true;
+
+      const invalid = inputs.filter((el) => !fieldValid(el));
+      inputs.forEach((el) => showError(el, invalid.includes(el)));
+      if (invalid.length > 0) {
+        summary.textContent = form.dataset.msgSummary ?? '';
+        summary.hidden = false;
+        invalid[0]!.focus();
+        return;
+      }
+
+      const data = new FormData(form);
+      if (!data.get('cf-turnstile-response')) {
+        status.textContent = form.dataset.msgTurnstile ?? '';
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = form.dataset.msgSending ?? '';
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: data,
+          headers: { Accept: 'application/json' },
+        });
+        const body = (await res.json().catch(() => ({}))) as { ok?: boolean };
+        if (!res.ok || !body.ok) throw new Error(String(res.status));
+        // Success: replace the form with the thank-you message.
+        const done = document.createElement('p');
+        done.className = 'text-lg font-semibold';
+        done.setAttribute('role', 'status');
+        done.textContent = form.dataset.msgSuccess ?? '';
+        form.replaceChildren(done);
+        done.setAttribute('tabindex', '-1');
+        done.focus();
+      } catch {
+        status.textContent = form.dataset.msgFailure ?? '';
+        turnstile()?.reset(form.querySelector('.cf-turnstile') ?? undefined);
+        button.disabled = false;
+        button.textContent = buttonText;
+      }
+    });
+  });
+</script>

@@ -7,7 +7,14 @@
         "http://localhost/tests.html",
         "http://localhost/tests/full-blood-count.html",
         "http://localhost/packages.html",
-        "http://localhost/packages/executive-health-check.html"
+        "http://localhost/packages/executive-health-check.html",
+        "http://localhost/imaging.html",
+        "http://localhost/partners.html",
+        "http://localhost/about.html",
+        "http://localhost/contact.html",
+        "http://localhost/results.html",
+        "http://localhost/faqs.html",
+        "http://localhost/privacy.html"
       ],
       "numberOfRuns": 3,
       "settings": {

@@ -1,0 +1,35 @@
+---
+import Breadcrumbs from './Breadcrumbs.astro';
+import { isProductionBuild } from '../lib/env';
+
+interface Props {
+  title: string;
+  lead?: string;
+  breadcrumbs?: { label: string; href: string }[];
+  /**
+   * Content not yet approved by the centre. Shows a DRAFT label on previews and in dev only;
+   * `alwaysShowDraft` shows it on the live site too (Privacy and Terms, as CLAUDE.md requires).
+   */
+  draft?: boolean;
+  alwaysShowDraft?: boolean;
+}
+
+const { title, lead, breadcrumbs, draft = false, alwaysShowDraft = false } = Astro.props;
+const showDraft = draft && (alwaysShowDraft || !isProductionBuild);
+---
+
+<section class="bg-mist">
+  <div class:list={['container-site pb-12 sm:pb-16', breadcrumbs ? 'pt-4' : 'pt-12 sm:pt-16']}>
+    {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
+    {showDraft && (
+      <p class="mt-4 inline-block rounded-md bg-amber-100 px-2.5 py-1 text-sm font-semibold text-amber-950">
+        DRAFT: awaiting approval
+      </p>
+    )}
+    <h1 class:list={['text-4xl font-extrabold tracking-tight sm:text-5xl', breadcrumbs && 'mt-6']}>
+      {title}
+    </h1>
+    {lead && <p class="mt-4 max-w-2xl text-lg text-slate sm:text-xl">{lead}</p>}
+    <slot />
+  </div>
+</section>

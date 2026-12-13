@@ -31,6 +31,38 @@
       "titleShort": "{name}",
       "description": "{name} at Life Bridge Diagnostic Centre, {city}: {count} tests for {price}{saving}. Book online or walk in.",
       "saving": " (save {amount})"
+    },
+    "imaging": {
+      "title": "Ultrasound & X-ray in {city}",
+      "description": "Ultrasound and X-ray at Life Bridge Diagnostic Centre, {city}: what to expect, how to prepare, and self-pay prices."
+    },
+    "partners": {
+      "title": "For doctors & partners",
+      "description": "Refer patients to Life Bridge Diagnostic Centre, {city}. Results are sent to you automatically by WhatsApp or email. Corporate and HMO enquiries welcome."
+    },
+    "about": {
+      "title": "About us",
+      "description": "About Life Bridge Diagnostic Centre, {city}: laboratory tests and imaging under one roof, with clear prices and secure results."
+    },
+    "contact": {
+      "title": "Contact & directions",
+      "description": "Find Life Bridge Diagnostic Centre in {city}: address, opening hours, phone, WhatsApp and email."
+    },
+    "results": {
+      "title": "Check my results",
+      "description": "How to get your Life Bridge results: scan the QR code on your receipt or open the secure link we sent by WhatsApp or email."
+    },
+    "faqs": {
+      "title": "Questions & answers",
+      "description": "Answers to common questions about tests, results, prices and visiting Life Bridge Diagnostic Centre."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "How Life Bridge Diagnostic Centre handles personal data on this website, under the Nigeria Data Protection Act 2023."
+    },
+    "terms": {
+      "title": "Terms of use",
+      "description": "Terms of use for the Life Bridge Diagnostic Centre website."
     }
   },
   "a11y": {
@@ -71,7 +103,12 @@
     "tests": "Tests & prices",
     "home": "Home",
     "breadcrumb": "Breadcrumb",
-    "packages": "Packages"
+    "packages": "Packages",
+    "imaging": "Imaging",
+    "partners": "For doctors",
+    "about": "About",
+    "contact": "Contact",
+    "faqs": "FAQs"
   },
   "home": {
     "hero": {
@@ -136,7 +173,38 @@
       "address": "Address",
       "hours": "Opening hours",
       "contact": "Contact",
-      "mapAlt": "Map showing where Life Bridge Diagnostic Centre is. Opens Google Maps."
+      "mapAlt": "Map showing where Life Bridge Diagnostic Centre is. Opens Google Maps.",
+      "cta": "Contact & directions"
+    },
+    "why": {
+      "title": "Why Life Bridge",
+      "items": {
+        "results": {
+          "title": "Results on your phone",
+          "text": "A secure link by WhatsApp or email as soon as your results are ready."
+        },
+        "prices": {
+          "title": "Clear prices",
+          "text": "Self-pay prices for every test are on this website, before you visit."
+        },
+        "oneRoof": {
+          "title": "Lab and imaging together",
+          "text": "Blood tests, ultrasound and X-ray in one place, so you're not sent elsewhere."
+        },
+        "private": {
+          "title": "Private and careful",
+          "text": "Your results are never shown on this website, only through your own secure link."
+        }
+      }
+    },
+    "departments": {
+      "title": "Browse by section",
+      "imaging": "Imaging services"
+    },
+    "partners": {
+      "title": "For doctors and partners",
+      "text": "Refer your patients and receive each result automatically, by WhatsApp or email, as soon as it's released.",
+      "cta": "Referring and partnerships"
     }
   },
   "results": {
@@ -172,7 +240,8 @@
     "title": "We couldn't find that page",
     "text": "The link may be old or mistyped.",
     "home": "Go to the home page",
-    "searchTests": "Search our tests"
+    "searchTests": "Search our tests",
+    "contact": "Contact us"
   },
   "sample": {
     "ribbon": "SAMPLE DATA",
@@ -244,5 +313,78 @@
     "ended": "This package offer ended on {date}.",
     "endedHelp": "See our current packages, or browse all tests and prices.",
     "other": "Other packages"
+  },
+  "ctaBand": {
+    "title": "Questions? We're happy to help.",
+    "text": "Chat with us on WhatsApp or give us a call."
+  },
+  "form": {
+    "required": "required",
+    "optional": "optional",
+    "name": "Your name",
+    "phone": "Phone number",
+    "email": "Email",
+    "message": "Message",
+    "organisation": "Organisation",
+    "role": "Your role",
+    "type": "You are a",
+    "types": {
+      "doctor": "Doctor",
+      "clinic": "Clinic or hospital",
+      "hmo": "HMO",
+      "company": "Company"
+    },
+    "typeChoose": "Choose one",
+    "honeypot": "Leave this field empty",
+    "submit": "Send message",
+    "sending": "Sending…",
+    "success": "Thank you. Your message has been sent, and we'll get back to you soon.",
+    "failure": "Sorry, your message couldn't be sent. Please try again, or contact us on WhatsApp.",
+    "errorSummary": "Please check the highlighted fields.",
+    "errors": {
+      "name": "Please enter your name.",
+      "phone": "Please enter a phone number we can reach you on.",
+      "email": "Please enter a valid email address.",
+      "message": "Please write a short message (at least 5 characters).",
+      "organisation": "Please enter your organisation.",
+      "role": "Please enter your role.",
+      "type": "Please choose one.",
+      "turnstile": "Please wait for the security check to finish, then try again."
+    },
+    "privacyNote": "Please don't send test results or medical details here. For results, use the QR code on your receipt.",
+    "privacyLink": "How we use your details",
+    "orWhatsApp": "Prefer WhatsApp?",
+    "noscript": "This form needs JavaScript. Please call or WhatsApp us instead."
+  },
+  "contactPage": {
+    "formTitle": "Send us a message",
+    "formLead": "We'll reply by phone or email.",
+    "mapLink": "Open in Google Maps"
+  },
+  "partnersPage": {
+    "statsTitle": "Life Bridge at a glance",
+    "stats": {
+      "tests": "tests and scans available",
+      "sections": "lab and imaging sections",
+      "sameDay": "of tests usually ready within 24 hours",
+      "days": "days a week open"
+    },
+    "hmosTitle": "HMOs we accept",
+    "hmosEmpty": "Call or WhatsApp us to check whether we accept a particular HMO.",
+    "formTitle": "Partner enquiry",
+    "formLead": "For referring doctors, clinics, HMOs and companies. We'll get back to you soon."
+  },
+  "aboutPage": {
+    "mission": "Our mission",
+    "team": "Our team",
+    "equipment": "Our equipment",
+    "licences": "Quality and licences"
+  },
+  "imagingPage": {
+    "testsTitle": "Imaging tests and prices",
+    "noCatalogue": "Call or WhatsApp us for imaging prices and availability."
+  },
+  "legal": {
+    "updated": "Last updated {date}"
   }
 }

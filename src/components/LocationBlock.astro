@@ -1,0 +1,68 @@
+---
+/** Map image (links to Google Maps), address, opening hours and contacts. Home + Contact. */
+import { Image } from 'astro:assets';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import ContactList from './ContactList.astro';
+import HoursList from './HoursList.astro';
+import mapSrc from '../assets/PLACEHOLDER-map.jpg';
+import { site } from '../config/site';
+import { goHref } from '../lib/links';
+import { t } from '../i18n';
+
+interface Props {
+  /** Heading level for the Address / Hours / Contact labels. */
+  as?: 'h2' | 'h3';
+}
+
+const { as: H = 'h3' } = Astro.props;
+const a = site.address;
+---
+
+<div class="grid gap-8 lg:grid-cols-2">
+  <a
+    href={goHref('maps')}
+    class="block overflow-hidden rounded-xl shadow-card"
+    aria-label={t('home.location.mapAlt')}
+  >
+    <Image
+      src={mapSrc}
+      alt=""
+      widths={[480, 720, 960]}
+      sizes="(min-width: 1024px) 560px, 100vw"
+      format="webp"
+      quality={70}
+      class="aspect-[3/2] w-full object-cover"
+    />
+  </a>
+
+  <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+    <div>
+      <H class="eyebrow mb-3 flex items-center gap-2 text-teal">
+        <Icon name="map-pin" size={18} class="text-aqua" />
+        {t('home.location.address')}
+      </H>
+      <address class="text-lg not-italic">
+        {site.name}
+        <br />
+        {a.street}
+        <br />
+        {a.locality}, {a.region}
+      </address>
+      <Button href={goHref('maps')} variant="secondary" size="sm" icon="navigation" class="mt-4">
+        {t('cta.directions')}
+      </Button>
+    </div>
+    <div>
+      <H class="eyebrow mb-3 flex items-center gap-2 text-teal">
+        <Icon name="clock" size={18} class="text-aqua" />
+        {t('home.location.hours')}
+      </H>
+      <HoursList />
+    </div>
+    <div class="sm:col-span-2 lg:col-span-1 xl:col-span-2">
+      <H class="eyebrow mb-3 text-teal">{t('home.location.contact')}</H>
+      <ContactList />
+    </div>
+  </div>
+</div>

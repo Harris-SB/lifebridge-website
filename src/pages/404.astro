@@ -17,6 +17,9 @@ const catalogue = await getCatalogue();
       <Button href="/" variant={catalogue ? 'secondary' : 'primary'}>
         {t('notFound.home')}
       </Button>
+      <Button href="/contact" variant="secondary">
+        {t('notFound.contact')}
+      </Button>
       <WhatsAppButton />
     </div>
   </section>

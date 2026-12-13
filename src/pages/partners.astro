@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+import StatsBand from '../components/StatsBand.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Icon from '../components/Icon.astro';
+import * as doc from '../content/partners.md';
+import { fillContacts, parseMeta, partnersMeta } from '../lib/content';
+import { getCatalogue } from '../lib/lis-feed';
+import { site } from '../config/site';
+import { t } from '../i18n';
+
+const meta = parseMeta(partnersMeta, doc.frontmatter, 'partners.md');
+const html = fillContacts(await doc.compiledContent());
+const catalogue = await getCatalogue();
+
+// Stats are worked out from real data (feed + opening hours), never typed in.
+const stats: { value: string; label: string }[] = [];
+if (catalogue && catalogue.services.length > 0) {
+  const services = catalogue.services;
+  stats.push({ value: String(services.length), label: t('partnersPage.stats.tests') });
+  stats.push({
+    value: String(new Set(services.map((s) => s.section)).size),
+    label: t('partnersPage.stats.sections'),
+  });
+  const withTat = services.filter((s) => s.turnaround_hours !== null);
+  if (withTat.length > 0) {
+    const within24 = withTat.filter((s) => (s.turnaround_hours ?? 99) <= 24).length;
+    stats.push({
+      value: `${Math.round((within24 / withTat.length) * 100)}%`,
+      label: t('partnersPage.stats.sameDay'),
+    });
+  }
+}
+const h = site.hours;
+const daysOpen = [h.weekdays ? 5 : 0, h.saturday ? 1 : 0, h.sunday ? 1 : 0].reduce((a, b) => a + b);
+stats.push({ value: String(daysOpen), label: t('partnersPage.stats.days') });
+---
+
+<BaseLayout
+  title={t('meta.partners.title')}
+  description={t('meta.partners.description', { city: site.city })}
+>
+  <PageHeader title={meta.title} lead={meta.lead} draft={meta.draft} />
+
+  <div class="container-site py-12 sm:py-16">
+    <div class="prose-lb" set:html={html} />
+  </div>
+
+  <StatsBand title={t('partnersPage.statsTitle')} stats={stats} />
+
+  <Section id="hmos" title={t('partnersPage.hmosTitle')}>
+    {meta.hmos.length > 0 ? (
+      <ul class="flex max-w-3xl flex-wrap gap-2">
+        {meta.hmos.map((name) => (
+          <li class="inline-flex items-center gap-2 rounded-full border border-navy-100 px-4 py-2 font-semibold">
+            <Icon name="check" size={16} class="text-aqua" />
+            {name}
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="max-w-2xl text-lg text-slate">{t('partnersPage.hmosEmpty')}</p>
+    )}
+  </Section>
+
+  <Section
+    id="enquiry"
+    tone="mist"
+    title={t('partnersPage.formTitle')}
+    lead={t('partnersPage.formLead')}
+  >
+    <ContactForm form="partner" />
+  </Section>
+</BaseLayout>
