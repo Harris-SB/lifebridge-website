@@ -1,0 +1,17 @@
+---
+/** Shown with every price block (CLAUDE.md, "The LIS feed"). */
+import { formatLagosDateTime } from '../../lib/format';
+import { t } from '../../i18n';
+
+interface Props {
+  generatedAt: string;
+  class?: string;
+}
+
+const { generatedAt, class: className } = Astro.props;
+---
+
+<p class:list={['text-sm text-slate', className]}>
+  {t('tests.priceNote.updated', { date: formatLagosDateTime(generatedAt) })}{' '}
+  {t('tests.priceNote.selfPay')}
+</p>

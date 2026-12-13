@@ -1,0 +1,32 @@
+---
+import { t } from '../i18n';
+
+interface Props {
+  /** The last item is the current page (rendered as text, not a link). */
+  items: { label: string; href: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav aria-label={t('nav.breadcrumb')} class="text-sm">
+  <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-slate">
+    {items.map((item, i) =>
+      i < items.length - 1 ? (
+        <li class="flex items-center gap-2">
+          <a
+            href={item.href}
+            class="inline-flex min-h-11 items-center font-semibold text-teal hover:underline"
+          >
+            {item.label}
+          </a>
+          <span aria-hidden="true">/</span>
+        </li>
+      ) : (
+        <li aria-current="page" class="min-w-0 truncate">
+          {item.label}
+        </li>
+      ),
+    )}
+  </ol>
+</nav>

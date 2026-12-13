@@ -12,7 +12,16 @@
     "go": {
       "title": "Opening…"
     },
-    "logoAlt": "Life Bridge Diagnostic Centre"
+    "logoAlt": "Life Bridge Diagnostic Centre",
+    "tests": {
+      "title": "Tests & prices in {city}",
+      "description": "Self-pay prices for every lab test and scan at Life Bridge Diagnostic Centre, {city}, with preparation and typical turnaround. Book online or walk in."
+    },
+    "test": {
+      "titleLong": "{name}: price & preparation",
+      "titleShort": "{name} price",
+      "description": "{name} at Life Bridge Diagnostic Centre, {city}: {price} self-pay. {extra}Book online or walk in."
+    }
   },
   "a11y": {
     "skipToContent": "Skip to main content",
@@ -30,10 +39,13 @@
     "call": "Call {phone}",
     "checkResults": "Check my results",
     "directions": "Get directions",
-    "email": "Email us"
+    "email": "Email us",
+    "seeTests": "See tests & prices",
+    "bookTest": "Book this test"
   },
   "whatsapp": {
-    "prefill": "Hello Life Bridge, I'd like to ask about…"
+    "prefill": "Hello Life Bridge, I'd like to ask about…",
+    "aboutTest": "Hello Life Bridge, I'd like to ask about the {name} test."
   },
   "nav": {
     "whatWeDo": "What we do",
@@ -41,7 +53,10 @@
     "results": "Results",
     "findUs": "Find us",
     "privacy": "Privacy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "tests": "Tests & prices",
+    "home": "Home",
+    "breadcrumb": "Breadcrumb"
   },
   "home": {
     "hero": {
@@ -141,6 +156,58 @@
   "notFound": {
     "title": "We couldn't find that page",
     "text": "The link may be old or mistyped.",
-    "home": "Go to the home page"
+    "home": "Go to the home page",
+    "searchTests": "Search our tests"
+  },
+  "sample": {
+    "ribbon": "SAMPLE DATA",
+    "title": "These tests and prices are sample data for development, not real prices."
+  },
+  "tests": {
+    "title": "Tests & prices",
+    "lead": "Every test and scan we offer, with the self-pay price. Search by name, code or section.",
+    "departments": {
+      "lab": "Laboratory tests",
+      "imaging": "Imaging"
+    },
+    "jumpTo": "Jump to",
+    "search": {
+      "label": "Search tests",
+      "placeholder": "e.g. blood sugar, FBC, ultrasound",
+      "count": "{n} tests",
+      "countOne": "1 test",
+      "none": "No tests match “{q}”.",
+      "noneHelp": "Ask us on WhatsApp: we may still do it, or know where to send you."
+    },
+    "columns": {
+      "test": "Test",
+      "price": "Price"
+    },
+    "priceNote": {
+      "updated": "Prices updated {date}.",
+      "selfPay": "Self-pay price. HMO and corporate clients: prices per your agreement."
+    },
+    "badge": {
+      "fasting": "Fasting",
+      "prep": "Preparation needed"
+    },
+    "turnaround": {
+      "hour": "Usually ready in 1 hour",
+      "hours": "Usually ready in {n} hours",
+      "day": "Usually ready in 1 day",
+      "days": "Usually ready in {n} days"
+    },
+    "detail": {
+      "whatItIs": "What it is",
+      "noDescription": "Ask us what this test is for and whether you need to prepare.",
+      "preparation": "How to prepare",
+      "noPreparation": "No special preparation needed.",
+      "sample": "Sample",
+      "turnaround": "Results",
+      "price": "Self-pay price",
+      "related": "Other {section} tests",
+      "allTests": "All tests & prices"
+    },
+    "empty": "Our price list is being updated. Please call or WhatsApp us for prices."
   }
 }

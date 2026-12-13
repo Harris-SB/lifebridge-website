@@ -1,0 +1,124 @@
+---
+/** /tests/[slug]: one test, with price, preparation, booking and related tests. */
+import Breadcrumbs from '../Breadcrumbs.astro';
+import Button from '../Button.astro';
+import Icon from '../Icon.astro';
+import WhatsAppButton from '../WhatsAppButton.astro';
+import PriceNote from './PriceNote.astro';
+import type { LoadedCatalogue, Service } from '../../lib/lis-feed';
+import { formatNaira, formatTurnaround } from '../../lib/format';
+import { goHref } from '../../lib/links';
+import { t } from '../../i18n';
+
+interface Props {
+  service: Service;
+  catalogue: LoadedCatalogue;
+  breadcrumbs: { label: string; href: string }[];
+}
+
+const { service: s, catalogue, breadcrumbs } = Astro.props;
+
+const tat = formatTurnaround(s.turnaround_hours);
+const related = catalogue.services
+  .filter((x) => x.section === s.section && x.slug !== s.slug)
+  .slice(0, 6);
+
+const facts = [
+  s.specimen_type && { icon: 'droplet', label: t('tests.detail.sample'), value: s.specimen_type },
+  tat && { icon: 'clock', label: t('tests.detail.turnaround'), value: tat },
+].filter((f): f is { icon: 'droplet' | 'clock'; label: string; value: string } => Boolean(f));
+---
+
+<section class="bg-mist">
+  <div class="container-site pt-4 pb-12 sm:pb-16">
+    <Breadcrumbs items={breadcrumbs} />
+    <p class="eyebrow mt-6 text-teal">{s.section_label}</p>
+    <h1 class="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">{s.name}</h1>
+  </div>
+</section>
+
+<!-- Price card first in the HTML so it sits right under the title on mobile. -->
+<div class="container-site grid gap-10 py-12 sm:py-16 lg:grid-cols-[1fr_380px]">
+  <aside
+    class="lg:sticky lg:top-28 lg:col-start-2 lg:row-start-1 lg:self-start"
+    aria-labelledby="price-title"
+  >
+    <div class="rounded-xl border border-navy-100 bg-white p-6 shadow-card">
+      <h2 id="price-title" class="text-sm text-slate">
+        {t('tests.detail.price')}
+      </h2>
+      <p class="mt-1 text-4xl font-extrabold tabular-nums">{formatNaira(s.price)}</p>
+      <div class="mt-6 grid gap-3">
+        <Button href={goHref('book', { service: s.code })} icon="calendar-check">
+          {t('cta.bookTest')}
+        </Button>
+        <WhatsAppButton text={t('whatsapp.aboutTest', { name: s.name })} />
+      </div>
+      <PriceNote generatedAt={catalogue.generated_at} class="mt-6" />
+    </div>
+  </aside>
+
+  <div class="space-y-10 lg:col-start-1 lg:row-start-1">
+    <section aria-labelledby="what-it-is">
+      <h2 id="what-it-is" class="text-2xl font-semibold">
+        {t('tests.detail.whatItIs')}
+      </h2>
+      <p class="mt-3 max-w-2xl text-lg text-slate">
+        {s.description ?? t('tests.detail.noDescription')}
+      </p>
+    </section>
+
+    <section aria-labelledby="prep">
+      <h2 id="prep" class="text-2xl font-semibold">
+        {t('tests.detail.preparation')}
+      </h2>
+      <p class="mt-3 max-w-2xl text-lg text-slate">
+        {s.preparation ?? t('tests.detail.noPreparation')}
+      </p>
+    </section>
+
+    {facts.length > 0 && (
+      <dl class="grid max-w-2xl gap-4 sm:grid-cols-2">
+        {facts.map((f) => (
+          <div class="grid grid-cols-[auto_1fr] gap-x-3 rounded-xl bg-mist p-5">
+            <dt class="contents text-sm text-slate">
+              <Icon name={f.icon} class="row-span-2 mt-0.5 text-aqua" />
+              <span class="text-sm text-slate">{f.label}</span>
+            </dt>
+            <dd class="col-start-2 font-semibold">{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+  </div>
+</div>
+
+{related.length > 0 && (
+  <section class="bg-mist py-12 sm:py-16" aria-labelledby="related-title">
+    <div class="container-site">
+      <h2 id="related-title" class="text-2xl font-semibold">
+        {t('tests.detail.related', { section: s.section_label })}
+      </h2>
+      <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {related.map((r) => (
+          <li class="relative flex items-center justify-between gap-4 rounded-xl bg-white p-5 shadow-card hover:bg-teal-50">
+            <a
+              href={`/tests/${r.slug}`}
+              class="font-semibold text-navy after:absolute after:inset-0 hover:text-teal hover:underline"
+            >
+              {r.name}
+            </a>
+            <span class="font-semibold whitespace-nowrap tabular-nums">{formatNaira(r.price)}</span>
+          </li>
+        ))}
+      </ul>
+      <a
+        href="/tests"
+        class="mt-6 inline-flex min-h-11 items-center gap-2 font-semibold text-teal hover:underline"
+      >
+        {t('tests.detail.allTests')}
+        <Icon name="arrow-right" size={18} />
+      </a>
+    </div>
+  </section>
+)}

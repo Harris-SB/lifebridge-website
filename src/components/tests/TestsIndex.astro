@@ -1,0 +1,242 @@
+---
+/**
+ * /tests: every public test, grouped by department then section, with an instant search box.
+ * Search runs entirely in the browser over this page's HTML (no network calls). Without JS the
+ * search box is hidden by a <noscript> style and the full list still works.
+ */
+import Icon from '../Icon.astro';
+import PriceNote from './PriceNote.astro';
+import WhatsAppButton from '../WhatsAppButton.astro';
+import type { LoadedCatalogue, Service } from '../../lib/lis-feed';
+import { formatNaira, formatTurnaround, preparationBadge } from '../../lib/format';
+import { t } from '../../i18n';
+
+interface Props {
+  catalogue: LoadedCatalogue;
+}
+
+const { catalogue } = Astro.props;
+
+// Group, keeping the feed's order (department, section, sort, name).
+type SectionGroup = { key: string; label: string; services: Service[] };
+type DeptGroup = { key: Service['department']; label: string; sections: SectionGroup[] };
+const departments: DeptGroup[] = [];
+for (const s of catalogue.services) {
+  let dept = departments.find((d) => d.key === s.department);
+  if (!dept) {
+    dept = { key: s.department, label: t(`tests.departments.${s.department}`), sections: [] };
+    departments.push(dept);
+  }
+  let section = dept.sections.find((x) => x.key === s.section);
+  if (!section) {
+    section = { key: s.section, label: s.section_label, services: [] };
+    dept.sections.push(section);
+  }
+  section.services.push(s);
+}
+
+const total = catalogue.services.length;
+const searchText = (s: Service, dept: string) =>
+  [s.name, s.code, s.section_label, dept].join(' ').toLowerCase();
+---
+
+<section class="bg-mist">
+  <div class="container-site py-12 sm:py-16">
+    <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl">{t('tests.title')}</h1>
+    <p class="mt-4 max-w-2xl text-lg text-slate">{t('tests.lead')}</p>
+    <PriceNote generatedAt={catalogue.generated_at} class="mt-4 max-w-2xl" />
+
+    <!-- Visible from the start (no layout shift when the script runs); hidden only without JS. -->
+    <noscript>
+      <style>
+        #test-search {
+          display: none;
+        }
+      </style>
+    </noscript>
+    <div id="test-search" class="mt-8 max-w-xl">
+      <label for="test-search-input" class="mb-2 block font-semibold">
+        {t('tests.search.label')}
+      </label>
+      <div class="relative">
+        <svg
+          class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-slate"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          id="test-search-input"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={t('tests.search.placeholder')}
+          class="min-h-12 w-full rounded-xl border-2 border-navy-200 bg-white py-2 pr-4 pl-12 text-base text-navy placeholder:text-grey focus:border-teal"
+          aria-describedby="test-search-count"
+        />
+      </div>
+      <p
+        id="test-search-count"
+        class="mt-2 text-sm text-slate"
+        aria-live="polite"
+        data-one={t('tests.search.countOne')}
+        data-many={t('tests.search.count', { n: '{n}' })}
+      >
+        {total === 1 ? t('tests.search.countOne') : t('tests.search.count', { n: total })}
+      </p>
+    </div>
+  </div>
+</section>
+
+<div class="container-site py-12 sm:py-16">
+  {total === 0 ? (
+    <div class="max-w-xl">
+      <p class="text-lg">{t('tests.empty')}</p>
+      <WhatsAppButton class="mt-6" />
+    </div>
+  ) : (
+    <>
+      <nav aria-label={t('tests.jumpTo')} class="mb-10" data-jump>
+        <p class="eyebrow mb-3 text-teal">{t('tests.jumpTo')}</p>
+        <ul class="flex flex-wrap gap-2">
+          {departments.flatMap((d) =>
+            d.sections.map((sec) => (
+              <li>
+                <a
+                  href={`#section-${sec.key}`}
+                  class="inline-flex min-h-11 items-center rounded-full border border-navy-100 bg-white px-4 text-sm font-semibold text-teal hover:bg-mist"
+                >
+                  {sec.label}
+                </a>
+              </li>
+            )),
+          )}
+        </ul>
+      </nav>
+
+      {departments.map((d) => (
+        <section class="mb-14 last:mb-0" aria-labelledby={`dept-${d.key}`} data-group>
+          <h2 id={`dept-${d.key}`} class="text-3xl font-extrabold tracking-tight">
+            {d.label}
+          </h2>
+          {d.sections.map((sec) => (
+            <section
+              id={`section-${sec.key}`}
+              class="mt-8"
+              aria-labelledby={`section-${sec.key}-title`}
+              data-group
+            >
+              <h3 id={`section-${sec.key}-title`} class="mb-3 text-xl font-semibold">
+                {sec.label}
+              </h3>
+              <ul class="divide-y divide-navy-100 overflow-hidden rounded-xl border border-navy-100 bg-white shadow-card">
+                {sec.services.map((s) => {
+                  const badge = preparationBadge(s.preparation);
+                  const tat = formatTurnaround(s.turnaround_hours);
+                  return (
+                    <li
+                      class="relative grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 p-4 hover:bg-mist sm:px-6"
+                      data-search={searchText(s, d.label)}
+                    >
+                      <div class="min-w-0">
+                        <a
+                          href={`/tests/${s.slug}`}
+                          class="font-semibold text-navy after:absolute after:inset-0 hover:text-teal hover:underline"
+                        >
+                          {s.name}
+                        </a>
+                        <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate">
+                          <span>{s.section_label}</span>
+                          {tat && (
+                            <span class="inline-flex items-center gap-1">
+                              <Icon name="clock" size={14} class="text-aqua" />
+                              {tat}
+                            </span>
+                          )}
+                          {badge && (
+                            <span class="rounded-md bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal">
+                              {badge}
+                            </span>
+                          )}
+                        </p>
+                      </div>
+                      <p class="text-right font-semibold whitespace-nowrap tabular-nums">
+                        {formatNaira(s.price)}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </section>
+      ))}
+
+      <div id="test-search-none" class="max-w-xl" hidden>
+        <p class="text-lg font-semibold" data-template={t('tests.search.none', { q: '{q}' })} />
+        <p class="mt-2 text-slate">{t('tests.search.noneHelp')}</p>
+        <WhatsAppButton class="mt-6" />
+      </div>
+    </>
+  )}
+</div>
+
+<script>
+  const box = document.getElementById('test-search');
+  const input = document.getElementById('test-search-input') as HTMLInputElement | null;
+  const count = document.getElementById('test-search-count');
+  const none = document.getElementById('test-search-none');
+  const rows = [...document.querySelectorAll<HTMLElement>('li[data-search]')];
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')].reverse(); // inner first
+  const jump = document.querySelector<HTMLElement>('[data-jump]');
+
+  const normalise = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+
+  if (box && input && count && rows.length > 0) {
+    const haystacks = rows.map((r) => normalise(r.dataset.search ?? ''));
+
+    const apply = () => {
+      const terms = normalise(input.value).split(/\s+/).filter(Boolean);
+      let shown = 0;
+      rows.forEach((row, i) => {
+        const match = terms.every((term) => haystacks[i]!.includes(term));
+        row.hidden = !match;
+        if (match) shown++;
+      });
+      for (const g of groups) {
+        g.hidden = !g.querySelector('li[data-search]:not([hidden])');
+      }
+      if (jump) jump.hidden = terms.length > 0;
+      count.textContent =
+        shown === 1
+          ? (count.dataset.one ?? '')
+          : (count.dataset.many ?? '').replace('{n}', String(shown));
+      if (none) {
+        none.hidden = shown > 0;
+        const msg = none.querySelector<HTMLElement>('[data-template]');
+        if (msg) msg.textContent = (msg.dataset.template ?? '').replace('{q}', input.value.trim());
+      }
+    };
+
+    let timer: number | undefined;
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(apply, 80);
+    });
+
+    // /tests?q=sugar pre-fills the search.
+    const q = new URLSearchParams(location.search).get('q');
+    if (q) {
+      input.value = q.slice(0, 80);
+      apply();
+    }
+  }
+</script>

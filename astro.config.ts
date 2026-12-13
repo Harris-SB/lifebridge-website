@@ -8,10 +8,10 @@ import launchChecks from './src/integrations/launch-checks';
 export default defineConfig({
   site: site.url,
   output: 'static',
-  trailingSlash: 'ignore',
+  // Pages serves /tests.html at /tests (no redirect hop); /tests/ would 308 to /tests.
+  trailingSlash: 'never',
   build: {
-    // /about/index.html → served as /about by Cloudflare Pages.
-    format: 'directory',
+    format: 'file',
   },
   i18n: {
     locales: ['en'],

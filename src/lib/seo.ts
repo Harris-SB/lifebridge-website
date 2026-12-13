@@ -40,3 +40,31 @@ export function organizationJsonLd(logoUrl: string, imageUrl: string) {
 export function jsonLdString(data: unknown): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }
+
+const TITLE_MAX = 60;
+
+/**
+ * Picks the first title that fits in 60 characters with the " · Life Bridge Diagnostic Centre"
+ * suffix; if none fits, shortens the last one with an ellipsis.
+ */
+export function fitTitle(candidates: string[], suffix: string): string {
+  const room = TITLE_MAX - suffix.length - 1;
+  const fit = candidates.find((c) => c.length <= room);
+  if (fit) return fit;
+  const last = candidates.at(-1) ?? '';
+  return `${last.slice(0, room - 1).trimEnd()}…`;
+}
+
+/** schema.org BreadcrumbList from [label, path] pairs. */
+export function breadcrumbJsonLd(items: { label: string; href: string }[], origin: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: item.label,
+      item: new URL(item.href, origin).href,
+    })),
+  };
+}
