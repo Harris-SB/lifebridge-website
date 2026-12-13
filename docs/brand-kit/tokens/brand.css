@@ -1,0 +1,12 @@
+/* Life Bridge brand tokens: for PDFs (result reports, invoices), emails, any non-Filament page */
+:root {
+    --lb-teal: #0F5E73;        /* primary: links, buttons, headings accent */
+    --lb-navy: #12314A;        /* text, headers, report title bars */
+    --lb-aqua: #35A69E;        /* graphics, success, normal-range badges (not body text on white) */
+    --lb-red: #E04F4F;         /* the drop; abnormal/critical flags only */
+    --lb-slate: #4E5A61;       /* secondary text */
+    --lb-grey: #6B777D;        /* captions, footers */
+    --lb-mist: #EEF4F4;        /* page tint, table stripes */
+    --lb-aqua-light: #8DD0D2;  /* accent on navy backgrounds */
+    --lb-font: 'Manrope', 'Inter', 'Segoe UI', Arial, sans-serif;
+}

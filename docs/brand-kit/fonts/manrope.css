@@ -1,0 +1,9 @@
+/* public/brand/fonts/manrope.css (self-hosted, no Google request from the LIS) */
+@font-face {
+    font-family: 'Manrope';
+    src: url('Manrope-Variable.ttf') format('truetype-variations'),
+         url('Manrope-Variable.ttf') format('truetype');
+    font-weight: 200 800;
+    font-style: normal;
+    font-display: swap;
+}

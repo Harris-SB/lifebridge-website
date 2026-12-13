@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "generated_at": "2026-12-28T09:15:02+01:00",
+  "currency": "NGN",
+  "services": [
+    {"code": "FBC", "slug": "full-blood-count", "name": "Full Blood Count (FBC)", "department": "lab", "section": "haematology", "section_label": "Haematology", "price": 6500, "description": "SAMPLE: checks red cells, white cells and platelets.", "preparation": null, "specimen_type": "Blood", "turnaround_hours": 4, "sort": 10},
+    {"code": "FBS", "slug": "fasting-blood-sugar", "name": "Fasting Blood Sugar", "department": "lab", "section": "chemistry", "section_label": "Clinical Chemistry", "price": 3000, "description": "SAMPLE: measures blood glucose after fasting.", "preparation": "Fast for 8 to 12 hours. Water is fine.", "specimen_type": "Blood", "turnaround_hours": 2, "sort": 20},
+    {"code": "LIPID", "slug": "lipid-profile", "name": "Lipid Profile", "department": "lab", "section": "chemistry", "section_label": "Clinical Chemistry", "price": 12000, "description": "SAMPLE: cholesterol and triglycerides.", "preparation": "Fast for 10 to 12 hours.", "specimen_type": "Blood", "turnaround_hours": 6, "sort": 30},
+    {"code": "USS-ABD", "slug": "abdominal-ultrasound", "name": "Abdominal Ultrasound", "department": "imaging", "section": "ultrasound", "section_label": "Ultrasound", "price": 15000, "description": "SAMPLE: scan of the abdominal organs.", "preparation": "Fast for 6 hours before the scan.", "specimen_type": null, "turnaround_hours": 2, "sort": 10},
+    {"code": "CXR", "slug": "chest-x-ray", "name": "Chest X-ray", "department": "imaging", "section": "x-ray", "section_label": "X-ray", "price": 10000, "description": "SAMPLE: X-ray of the chest.", "preparation": null, "specimen_type": null, "turnaround_hours": 3, "sort": 20}
+  ],
+  "packages": [
+    {"code": "PKG-EXEC", "slug": "executive-health-check", "name": "Executive Health Check", "summary": "SAMPLE: a full check-up for busy professionals.", "description": "SAMPLE package for local development.", "preparation": "Fast for 10 hours before your visit.",
+     "includes": [{"code": "FBC", "name": "Full Blood Count (FBC)", "slug": "full-blood-count"}, {"code": "LIPID", "name": "Lipid Profile", "slug": "lipid-profile"}, {"code": "FBS", "name": "Fasting Blood Sugar", "slug": "fasting-blood-sugar"}, {"code": "CXR", "name": "Chest X-ray", "slug": "chest-x-ray"}],
+     "normal_total": 31500, "price": 25000, "saving": 6500, "starts_on": "2026-12-28", "ends_on": "2027-01-31", "featured": true, "sort": 1}
+  ]
+}
