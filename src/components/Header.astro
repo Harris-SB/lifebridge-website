@@ -10,15 +10,15 @@ export interface NavItem {
 }
 
 interface Props {
-  /**
-   * Desktop nav links. Step 1 passes in-page anchors; the full site passes the page list
-   * (Tests & prices, Packages, Imaging, For doctors, About, Contact) and gets a mobile menu
-   * in Phase 4.
-   */
+  /** Site nav (src/lib/nav.ts): inline from xl up, in a menu panel below that. */
   nav?: NavItem[];
+  /** Current path, to mark the active link with aria-current. */
+  currentPath?: string;
 }
 
-const { nav = [] } = Astro.props;
+const { nav = [], currentPath = '' } = Astro.props;
+const isCurrent = (href: string) =>
+  href !== '/' && (currentPath === href || currentPath.startsWith(`${href}/`));
 ---
 
 <header class="sticky top-0 z-40 border-b border-navy-100 bg-white/95 backdrop-blur">
@@ -34,13 +34,14 @@ const { nav = [] } = Astro.props;
     </a>
 
     {nav.length > 0 && (
-      <nav aria-label={t('a11y.mainNav')} class="hidden lg:block">
+      <nav aria-label={t('a11y.mainNav')} class="hidden xl:block">
         <ul class="flex items-center gap-1">
           {nav.map((item) => (
             <li>
               <a
                 href={item.href}
-                class="inline-flex min-h-11 items-center rounded-lg px-3 font-semibold text-navy hover:bg-mist hover:text-teal"
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+                class="inline-flex min-h-11 items-center rounded-lg px-3 font-semibold text-navy hover:bg-mist hover:text-teal aria-[current=page]:text-teal aria-[current=page]:underline aria-[current=page]:underline-offset-8"
               >
                 {item.label}
               </a>
@@ -53,7 +54,7 @@ const { nav = [] } = Astro.props;
     <div class="flex items-center gap-2">
       <a
         href={goHref('whatsapp')}
-        class="hidden size-11 items-center justify-center rounded-xl text-teal hover:bg-mist min-[400px]:inline-flex"
+        class="hidden size-11 items-center justify-center rounded-xl text-teal hover:bg-mist min-[440px]:inline-flex"
         aria-label={t('a11y.opensWhatsApp')}
       >
         <Icon name="message-circle" />
@@ -61,6 +62,78 @@ const { nav = [] } = Astro.props;
       <Button href={goHref('book')} size="sm" class="sm:min-h-12 sm:px-5 sm:text-base">
         {t('cta.book')}
       </Button>
+      {nav.length > 0 && (
+        <button
+          type="button"
+          id="menu-button"
+          class="inline-flex size-11 items-center justify-center rounded-xl text-navy hover:bg-mist xl:hidden"
+          aria-expanded="false"
+          aria-controls="menu-panel"
+          data-label-open={t('a11y.menuOpen')}
+          data-label-close={t('a11y.menuClose')}
+          aria-label={t('a11y.menuOpen')}
+          hidden
+        >
+          <span data-icon="open">
+            <Icon name="menu" />
+          </span>
+          <span data-icon="close" class="hidden">
+            <Icon name="x" />
+          </span>
+        </button>
+      )}
     </div>
   </div>
+
+  {nav.length > 0 && (
+    <nav
+      id="menu-panel"
+      aria-label={t('a11y.mainNav')}
+      class="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-navy-100 bg-white xl:hidden"
+      hidden
+    >
+      <ul class="container-site py-3">
+        {nav.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+              class="flex min-h-12 items-center rounded-lg px-3 text-lg font-semibold text-navy hover:bg-mist aria-[current=page]:text-teal"
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
 </header>
+
+<script>
+  // Mobile menu. The button stays hidden without JS (the footer lists every page).
+  const button = document.getElementById('menu-button');
+  const panel = document.getElementById('menu-panel');
+  if (button && panel) {
+    button.hidden = false;
+    const setOpen = (open: boolean) => {
+      panel.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+      button.setAttribute(
+        'aria-label',
+        (open ? button.dataset.labelClose : button.dataset.labelOpen) ?? '',
+      );
+      button.querySelector('[data-icon="open"]')?.classList.toggle('hidden', open);
+      button.querySelector('[data-icon="close"]')?.classList.toggle('hidden', !open);
+    };
+    button.addEventListener('click', () => setOpen(panel.hidden === true));
+    panel.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !panel.hidden) {
+        setOpen(false);
+        button.focus();
+      }
+    });
+  }
+</script>

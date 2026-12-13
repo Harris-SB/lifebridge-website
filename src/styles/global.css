@@ -129,3 +129,54 @@
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
+
+/* Body text rendered from src/content/*.md */
+@utility prose-lb {
+  max-width: 42rem;
+  color: var(--color-slate);
+  font-size: 1.125rem;
+  line-height: 1.7;
+  & > * + * {
+    margin-top: 1rem;
+  }
+  & h2 {
+    margin-top: 2.5rem;
+    font-size: 1.5rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--color-navy);
+  }
+  & h3 {
+    margin-top: 2rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-navy);
+  }
+  & h2 + *,
+  & h3 + * {
+    margin-top: 0.75rem;
+  }
+  & strong {
+    color: var(--color-navy);
+    font-weight: 600;
+  }
+  & a {
+    color: var(--color-teal);
+    font-weight: 600;
+    text-decoration: underline;
+  }
+  & ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  & ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+  }
+  & li + li {
+    margin-top: 0.5rem;
+  }
+  & li::marker {
+    color: var(--color-aqua);
+  }
+}

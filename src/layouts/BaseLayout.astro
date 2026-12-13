@@ -9,7 +9,7 @@ import { site } from '../config/site';
 import { t } from '../i18n';
 import { jsonLdString, organizationJsonLd } from '../lib/seo';
 import { getCatalogue } from '../lib/lis-feed';
-import { mainNav } from '../lib/nav';
+import { footerNav, mainNav } from '../lib/nav';
 
 interface Props {
   /** Page title without the suffix; the suffix is added here. Keep the whole thing ≤ 60 chars. */
@@ -24,7 +24,6 @@ interface Props {
   /** Defaults to the site nav (see src/lib/nav.ts). */
   nav?: NavItem[];
   footerLinks?: NavItem[];
-  /** Phase 4 changes the default to /privacy. */
   privacyHref?: string;
   termsHref?: string;
 }
@@ -37,13 +36,13 @@ const {
   bare = false,
   nav: navProp,
   footerLinks: footerProp,
-  privacyHref = '/#privacy',
-  termsHref,
+  privacyHref = '/privacy',
+  termsHref = '/terms',
 } = Astro.props;
 
 const catalogue = await getCatalogue();
 const nav = navProp ?? mainNav(catalogue);
-const footerLinks = footerProp ?? nav;
+const footerLinks = footerProp ?? footerNav(catalogue);
 
 const fullTitle = `${title} ${t('meta.titleSuffix')}`;
 // build.format 'file' gives /tests.html and /index.html here; the public URLs are /tests and /.
@@ -121,7 +120,7 @@ const structuredData = [organizationJsonLd(logoUrl, shareUrl), ...jsonLd];
         {t('sample.ribbon')} · {t('sample.title')}
       </div>
     )}
-    {!bare && <Header nav={nav} />}
+    {!bare && <Header nav={nav} currentPath={path} />}
     <main id="main" class="flex-1">
       <slot />
     </main>

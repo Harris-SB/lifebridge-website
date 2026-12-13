@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import PriceNote from '../components/tests/PriceNote.astro';
+import * as doc from '../content/imaging.md';
+import { fillContacts, parseMeta } from '../lib/content';
+import { getCatalogue } from '../lib/lis-feed';
+import { formatNaira, formatTurnaround, preparationBadge } from '../lib/format';
+import { site } from '../config/site';
+import { z } from 'zod';
+import { t } from '../i18n';
+
+const meta = parseMeta(
+  z.object({ draft: z.boolean().default(false), title: z.string(), lead: z.string().optional() }),
+  doc.frontmatter,
+  'imaging.md',
+);
+const html = fillContacts(await doc.compiledContent());
+const catalogue = await getCatalogue();
+const scans = catalogue?.services.filter((s) => s.department === 'imaging') ?? [];
+---
+
+<BaseLayout
+  title={t('meta.imaging.title', { city: site.city })}
+  description={t('meta.imaging.description', { city: site.city })}
+>
+  <PageHeader title={meta.title} lead={meta.lead} draft={meta.draft} />
+
+  <div class="container-site py-12 sm:py-16">
+    <div class="prose-lb" set:html={html} />
+  </div>
+
+  <Section id="scans" tone="mist" title={t('imagingPage.testsTitle')}>
+    {scans.length > 0 && catalogue ? (
+      <>
+        <ul class="max-w-3xl divide-y divide-navy-100 overflow-hidden rounded-xl border border-navy-100 bg-white shadow-card">
+          {scans.map((s) => {
+            const tat = formatTurnaround(s.turnaround_hours);
+            const badge = preparationBadge(s.preparation);
+            return (
+              <li class="relative grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 p-4 hover:bg-mist sm:px-6">
+                <div class="min-w-0">
+                  <a
+                    href={`/tests/${s.slug}`}
+                    class="font-semibold text-navy after:absolute after:inset-0 hover:text-teal hover:underline"
+                  >
+                    {s.name}
+                  </a>
+                  <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate">
+                    <span>{s.section_label}</span>
+                    {tat && (
+                      <span class="inline-flex items-center gap-1">
+                        <Icon name="clock" size={14} class="text-aqua" />
+                        {tat}
+                      </span>
+                    )}
+                    {badge && (
+                      <span class="rounded-md bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal">
+                        {badge}
+                      </span>
+                    )}
+                  </p>
+                </div>
+                <p class="text-right font-semibold whitespace-nowrap tabular-nums">
+                  {formatNaira(s.price)}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+        <PriceNote generatedAt={catalogue.generated_at} class="mt-4 max-w-3xl" />
+      </>
+    ) : (
+      <p class="text-lg">{t('imagingPage.noCatalogue')}</p>
+    )}
+  </Section>
+
+  <CtaBand />
+</BaseLayout>

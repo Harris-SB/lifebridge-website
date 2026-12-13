@@ -1,0 +1,27 @@
+---
+/** Privacy and Terms: Markdown from src/content/, DRAFT label on the live site until approved. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from './PageHeader.astro';
+import { fillContacts } from '../lib/content';
+import { formatDate } from '../lib/format';
+import { t } from '../i18n';
+
+interface Props {
+  title: string;
+  description: string;
+  draft: boolean;
+  updated: string;
+  html: string;
+}
+
+const { title, description, draft, updated, html } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <PageHeader title={title} draft={draft} alwaysShowDraft>
+    <p class="mt-4 text-slate">{t('legal.updated', { date: formatDate(updated) })}</p>
+  </PageHeader>
+  <div class="container-site py-12 sm:py-16">
+    <div class="prose-lb" set:html={fillContacts(html)} />
+  </div>
+</BaseLayout>

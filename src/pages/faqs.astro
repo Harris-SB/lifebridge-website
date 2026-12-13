@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { faqs } from '../lib/content';
+import { t } from '../i18n';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={t('meta.faqs.title')} description={t('meta.faqs.description')} jsonLd={jsonLd}>
+  <PageHeader title={t('meta.faqs.title')} />
+  <div class="container-site py-12 sm:py-16">
+    <FaqList items={faqs} />
+  </div>
+  <CtaBand />
+</BaseLayout>

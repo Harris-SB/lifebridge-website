@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ResultsBox from '../components/ResultsBox.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { t } from '../i18n';
+---
+
+<!-- Check my results. No lookup form, ever: the website never asks for or shows results. -->
+<BaseLayout title={t('meta.results.title')} description={t('meta.results.description')}>
+  <section class="bg-mist py-12 sm:py-16">
+    <div class="container-site">
+      <ResultsBox as="h1" />
+    </div>
+  </section>
+  <CtaBand />
+</BaseLayout>

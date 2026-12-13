@@ -1,5 +1,5 @@
 import type { AstroIntegration } from 'astro';
-import { readdir } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { basename } from 'node:path';
 import { unfilledPlaceholders } from '../config/site';
@@ -13,6 +13,7 @@ import { unfilledPlaceholders } from '../config/site';
  *    Pages environment to override deliberately.
  * 2. Lists every PLACEHOLDER-* image that ended up in the build (warning only; the full-site
  *    launch checklist requires zero).
+ * 3. Lists src/content/*.md files still marked `draft: true` (warning only).
  */
 export default function launchChecks(): AstroIntegration {
   return {
@@ -32,6 +33,20 @@ export default function launchChecks(): AstroIntegration {
         if (images.length > 0) {
           logger.warn(
             `Placeholder images still in use (replace in src/assets/ before full launch): ${images.join(', ')}`,
+          );
+        }
+
+        const contentDir = fileURLToPath(new URL('../content/', import.meta.url));
+        const drafts: string[] = [];
+        for (const f of (await readdir(contentDir).catch(() => [])).filter((n) =>
+          n.endsWith('.md'),
+        )) {
+          if (/^draft:\s*true\s*$/m.test(await readFile(`${contentDir}${f}`, 'utf8')))
+            drafts.push(f);
+        }
+        if (drafts.length > 0) {
+          logger.warn(
+            `Content still marked draft (awaiting the centre's approval): ${drafts.join(', ')}`,
           );
         }
 

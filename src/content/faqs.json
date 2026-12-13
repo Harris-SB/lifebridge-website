@@ -1,0 +1,34 @@
+[
+  {
+    "q": "Do I need an appointment?",
+    "a": "No. You can walk in during opening hours, or book online to choose a time."
+  },
+  {
+    "q": "How do I get my results?",
+    "a": "We send a secure link by WhatsApp or email as soon as your results are ready. You can also scan the QR code on your receipt. This website never asks for your details or shows results."
+  },
+  {
+    "q": "How long do results take?",
+    "a": "It depends on the test. Each test's page shows when results are usually ready."
+  },
+  {
+    "q": "Do I need to fast before my test?",
+    "a": "Only for some tests, such as fasting blood sugar and lipid profile. Each test's page tells you how to prepare. If you're not sure, ask us on WhatsApp before you come."
+  },
+  {
+    "q": "Are the prices on the website what I'll pay?",
+    "a": "The prices shown are self-pay prices. If you're covered by an HMO or your employer has an account with us, the price is set by that agreement."
+  },
+  {
+    "q": "Do you accept my HMO?",
+    "a": "Call or WhatsApp us with the name of your HMO and we'll check for you."
+  },
+  {
+    "q": "Can my doctor get my results directly?",
+    "a": "Yes. If your doctor referred you, give us their WhatsApp number or email and we'll send them your results as soon as they're released."
+  },
+  {
+    "q": "I've lost my receipt and the message. What now?",
+    "a": "Call or WhatsApp us. We'll check who you are and send your results again."
+  }
+]
