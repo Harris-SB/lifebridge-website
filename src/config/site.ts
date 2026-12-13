@@ -120,7 +120,21 @@ function unwrap<T>(value: T, path: string): Unwrap<T> {
   return value as Unwrap<T>;
 }
 
-export const site = unwrap(raw, '');
+const resolved = unwrap(raw, '');
+
+/**
+ * Test deployments before the domain exists: while `url` is still a placeholder, a Cloudflare
+ * Pages build uses its own address (CF_PAGES_URL, e.g. https://<hash>.<project>.pages.dev) for
+ * canonical links, the sitemap and share images, so link previews work on the test site.
+ * `url` stays listed as unfilled, so launch checks still flag it.
+ * ASSUMPTION: pages.dev copies are noindex (public/_headers), so these canonicals never reach Google.
+ */
+const pagesUrl = typeof process !== 'undefined' ? process.env.CF_PAGES_URL : undefined;
+if (unfilled.includes('url') && pagesUrl && /^https:\/\/[\w.-]+\.pages\.dev\/?$/.test(pagesUrl)) {
+  resolved.url = pagesUrl.replace(/\/$/, '');
+}
+
+export const site = resolved;
 
 /** Dotted paths of every value still marked `placeholder()`. */
 export const unfilledPlaceholders: readonly string[] = unfilled;

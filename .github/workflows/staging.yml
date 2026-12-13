@@ -1,0 +1,26 @@
+# Keeps the `staging` branch equal to `main`, so Cloudflare Pages always has a preview build of
+# the latest main at https://staging.<project>.pages.dev (sample data, test keys, noindex).
+# Useful until the domain and real content exist; delete this file after the full launch.
+name: Sync staging
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: staging-sync
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Push main to staging
+        run: git push --force origin HEAD:refs/heads/staging
