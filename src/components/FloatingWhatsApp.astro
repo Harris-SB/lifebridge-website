@@ -4,12 +4,14 @@ import { goHref } from '../lib/links';
 import { t } from '../i18n';
 ---
 
-<!-- Mobile only: bottom-right, pre-filled general enquiry. -->
-<a
-  href={goHref('whatsapp')}
-  class="fixed right-4 bottom-4 z-30 inline-flex size-14 items-center justify-center rounded-full bg-teal text-white shadow-card hover:bg-teal-700 lg:hidden"
-  style="margin-bottom: env(safe-area-inset-bottom);"
-  aria-label={t('a11y.opensWhatsApp')}
->
-  <Icon name="message-circle" size={28} />
-</a>
+<!-- Mobile only: bottom-right, pre-filled general enquiry. The aside keeps it inside a landmark. -->
+<aside aria-label={t('a11y.opensWhatsApp')} class="lg:hidden">
+  <a
+    href={goHref('whatsapp')}
+    class="fixed right-4 bottom-4 z-30 inline-flex size-14 items-center justify-center rounded-full bg-teal text-white shadow-card hover:bg-teal-700 lg:hidden"
+    style="margin-bottom: env(safe-area-inset-bottom);"
+    aria-label={t('a11y.opensWhatsApp')}
+  >
+    <Icon name="message-circle" size={28} />
+  </a>
+</aside>

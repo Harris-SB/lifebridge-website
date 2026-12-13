@@ -4,7 +4,7 @@ import { getImage } from 'astro:assets';
 import Header, { type NavItem } from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import FloatingWhatsApp from '../components/FloatingWhatsApp.astro';
-import shareImageSrc from '../assets/PLACEHOLDER-share.jpg';
+import { shareImage as shareImageSrc } from '../assets/images';
 import { site } from '../config/site';
 import { t } from '../i18n';
 import { jsonLdString, organizationJsonLd } from '../lib/seo';
@@ -113,12 +113,13 @@ const structuredData = [organizationJsonLd(logoUrl, shareUrl), ...jsonLd];
       </a>
     )}
     {catalogue?.sample && (
-      <div
+      <aside
+        aria-label={t('sample.ribbon')}
         class="bg-amber-100 px-4 py-1 text-center text-sm font-semibold text-amber-950"
         title={t('sample.title')}
       >
         {t('sample.ribbon')} · {t('sample.title')}
-      </div>
+      </aside>
     )}
     {!bare && <Header nav={nav} currentPath={path} />}
     <main id="main" class="flex-1">
