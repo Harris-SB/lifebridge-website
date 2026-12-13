@@ -1,5 +1,7 @@
 ---
-interface Props {
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'section'>, 'title'> {
   id?: string;
   /** Background: white (default), mist (alternate sections) or navy (stats bands). */
   tone?: 'white' | 'mist' | 'navy';
@@ -8,7 +10,7 @@ interface Props {
   class?: string;
 }
 
-const { id, tone = 'white', title, lead, class: className } = Astro.props;
+const { id, tone = 'white', title, lead, class: className, ...rest } = Astro.props;
 const headingId = id && title ? `${id}-title` : undefined;
 
 const tones = {
@@ -19,6 +21,7 @@ const tones = {
 ---
 
 <section
+  {...rest}
   id={id}
   aria-labelledby={headingId}
   class:list={['py-16 sm:py-24', tones[tone], className]}

@@ -1,0 +1,94 @@
+---
+/**
+ * /packages and /packages/[slug], from the LIS feed. Same pattern as /tests: one rest route,
+ * so nothing is built when there is no catalogue. A package that leaves the feed (switched
+ * off or past its dates) is simply not built (404) on the next rebuild.
+ */
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PackagesIndex from '../../components/packages/PackagesIndex.astro';
+import PackageDetail from '../../components/packages/PackageDetail.astro';
+import { getCatalogue, type Package } from '../../lib/lis-feed';
+import { sortPackages } from '../../lib/nav';
+import { site } from '../../config/site';
+import { breadcrumbJsonLd, fitTitle } from '../../lib/seo';
+import { formatNaira } from '../../lib/format';
+import { goHref } from '../../lib/links';
+import { t } from '../../i18n';
+
+export const getStaticPaths = (async () => {
+  const catalogue = await getCatalogue();
+  if (!catalogue) return [];
+  const packages = sortPackages(catalogue.packages);
+  return [
+    { params: { slug: undefined }, props: { catalogue, packages, pkg: null as Package | null } },
+    ...packages.map((pkg) => ({
+      params: { slug: pkg.slug },
+      props: { catalogue, packages, pkg: pkg as Package | null },
+    })),
+  ];
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { catalogue, packages, pkg } = Astro.props as Props;
+
+const suffix = t('meta.titleSuffix');
+const city = site.city;
+const home = { label: t('nav.home'), href: '/' };
+const packagesCrumb = { label: t('nav.packages'), href: '/packages' };
+
+let title: string;
+let description: string;
+let jsonLd: object[];
+let breadcrumbs: { label: string; href: string }[] = [];
+
+if (pkg) {
+  const path = `/packages/${pkg.slug}`;
+  breadcrumbs = [home, packagesCrumb, { label: pkg.name, href: path }];
+  title = fitTitle(
+    [
+      t('meta.package.titleLong', { name: pkg.name }),
+      t('meta.package.titleShort', { name: pkg.name }),
+    ],
+    suffix,
+  );
+  description = t('meta.package.description', {
+    name: pkg.name,
+    city,
+    count: pkg.includes.length,
+    price: formatNaira(pkg.price),
+    saving: pkg.saving > 0 ? t('meta.package.saving', { amount: formatNaira(pkg.saving) }) : '',
+  });
+  jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name: pkg.name,
+      ...(pkg.summary ? { description: pkg.summary } : {}),
+      url: new URL(path, site.url).href,
+      provider: { '@id': `${site.url}/#organization` },
+      offers: {
+        '@type': 'Offer',
+        price: pkg.price,
+        priceCurrency: 'NGN',
+        url: new URL(goHref('book', { package: pkg.code }), site.url).href,
+        ...(pkg.starts_on ? { validFrom: pkg.starts_on } : {}),
+        ...(pkg.ends_on ? { validThrough: pkg.ends_on } : {}),
+      },
+    },
+    breadcrumbJsonLd(breadcrumbs, site.url),
+  ];
+} else {
+  title = fitTitle([t('meta.packages.title', { city }), t('nav.packages')], suffix);
+  description = t('meta.packages.description', { city });
+  jsonLd = [breadcrumbJsonLd([home, packagesCrumb], site.url)];
+}
+---
+
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  {pkg ? (
+    <PackageDetail pkg={pkg} packages={packages} catalogue={catalogue} breadcrumbs={breadcrumbs} />
+  ) : (
+    <PackagesIndex catalogue={catalogue} packages={packages} />
+  )}
+</BaseLayout>

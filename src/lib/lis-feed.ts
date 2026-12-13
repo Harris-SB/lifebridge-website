@@ -92,6 +92,27 @@ export const catalogueSchema = z
         }
       }
     }
+
+    // ASSUMPTION: a package whose numbers don't add up is a feed bug; publishing a wrong
+    // "You save" is worse than keeping yesterday's site, so fail the build. ₦1 tolerance
+    // for decimal rounding.
+    feed.packages.forEach((p, i) => {
+      const expected = Math.max(0, p.normal_total - p.price);
+      if (Math.abs(p.saving - expected) > 1) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['packages', i, 'saving'],
+          message: `saving ${p.saving} should be normal_total − price = ${expected} ("${p.code}")`,
+        });
+      }
+      if (p.starts_on && p.ends_on && p.starts_on > p.ends_on) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['packages', i, 'ends_on'],
+          message: `ends_on is before starts_on ("${p.code}")`,
+        });
+      }
+    });
   });
 
 export type Catalogue = z.infer<typeof catalogueSchema>;

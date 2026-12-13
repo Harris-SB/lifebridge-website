@@ -46,3 +46,15 @@ export function preparationBadge(preparation: string | null): string | null {
   if (!preparation) return null;
   return /\bfast(ing)?\b/i.test(preparation) ? t('tests.badge.fasting') : t('tests.badge.prep');
 }
+
+const longDate = new Intl.DateTimeFormat('en-NG', {
+  timeZone: 'UTC',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+/** "2027-01-31" → "31 January 2027". Read as a calendar date (no time-zone shift). */
+export function formatDate(ymd: string): string {
+  return longDate.format(new Date(`${ymd}T00:00:00Z`));
+}

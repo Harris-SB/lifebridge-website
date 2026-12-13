@@ -21,6 +21,16 @@
       "titleLong": "{name}: price & preparation",
       "titleShort": "{name} price",
       "description": "{name} at Life Bridge Diagnostic Centre, {city}: {price} self-pay. {extra}Book online or walk in."
+    },
+    "packages": {
+      "title": "Health packages in {city}",
+      "description": "Health check packages at Life Bridge Diagnostic Centre, {city}: several tests together for less than paying for each. Book online or walk in."
+    },
+    "package": {
+      "titleLong": "{name}: what's included & price",
+      "titleShort": "{name}",
+      "description": "{name} at Life Bridge Diagnostic Centre, {city}: {count} tests for {price}{saving}. Book online or walk in.",
+      "saving": " (save {amount})"
     }
   },
   "a11y": {
@@ -41,11 +51,15 @@
     "directions": "Get directions",
     "email": "Email us",
     "seeTests": "See tests & prices",
-    "bookTest": "Book this test"
+    "bookTest": "Book this test",
+    "bookPackage": "Book this package",
+    "seePackage": "See what's included",
+    "allPackages": "See all packages"
   },
   "whatsapp": {
     "prefill": "Hello Life Bridge, I'd like to ask about…",
-    "aboutTest": "Hello Life Bridge, I'd like to ask about the {name} test."
+    "aboutTest": "Hello Life Bridge, I'd like to ask about the {name} test.",
+    "aboutPackage": "Hello Life Bridge, I'd like to ask about the {name} package."
   },
   "nav": {
     "whatWeDo": "What we do",
@@ -56,7 +70,8 @@
     "terms": "Terms",
     "tests": "Tests & prices",
     "home": "Home",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "packages": "Packages"
   },
   "home": {
     "hero": {
@@ -209,5 +224,25 @@
       "allTests": "All tests & prices"
     },
     "empty": "Our price list is being updated. Please call or WhatsApp us for prices."
+  },
+  "packages": {
+    "title": "Health packages",
+    "lead": "Several tests together, for less than paying for each one.",
+    "featuredTitle": "Health packages",
+    "featuredLead": "Popular check-ups, priced together.",
+    "includes": "What's included",
+    "includesCount": "{n} tests included",
+    "includesOne": "1 test included",
+    "normalPrice": "Normal price",
+    "packagePrice": "Package price",
+    "youSave": "You save {amount}",
+    "validUntil": "Valid until {date}",
+    "validFrom": "Starts {date}",
+    "preparation": "How to prepare",
+    "about": "About this package",
+    "empty": "There are no packages on offer right now. See all our tests and prices, or ask us on WhatsApp.",
+    "ended": "This package offer ended on {date}.",
+    "endedHelp": "See our current packages, or browse all tests and prices.",
+    "other": "Other packages"
   }
 }

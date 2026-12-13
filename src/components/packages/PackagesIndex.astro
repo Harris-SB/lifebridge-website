@@ -1,0 +1,44 @@
+---
+/** /packages: every package the feed returns (the LIS already filters by switch and dates). */
+import Button from '../Button.astro';
+import WhatsAppButton from '../WhatsAppButton.astro';
+import PackageCard from './PackageCard.astro';
+import PackageExpiry from './PackageExpiry.astro';
+import PriceNote from '../tests/PriceNote.astro';
+import type { LoadedCatalogue, Package } from '../../lib/lis-feed';
+import { t } from '../../i18n';
+
+interface Props {
+  catalogue: LoadedCatalogue;
+  packages: Package[];
+}
+
+const { catalogue, packages } = Astro.props;
+---
+
+<section class="bg-mist">
+  <div class="container-site py-12 sm:py-16">
+    <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl">{t('packages.title')}</h1>
+    <p class="mt-4 max-w-2xl text-lg text-slate">{t('packages.lead')}</p>
+    <PriceNote generatedAt={catalogue.generated_at} class="mt-4 max-w-2xl" />
+  </div>
+</section>
+
+<div class="container-site py-12 sm:py-16" data-package-group>
+  {packages.length > 0 && (
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {packages.map((pkg) => (
+        <PackageCard pkg={pkg} as="h2" />
+      ))}
+    </div>
+  )}
+  <div class="max-w-xl" data-when-empty hidden={packages.length > 0}>
+    <p class="text-lg">{t('packages.empty')}</p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <Button href="/tests">{t('cta.seeTests')}</Button>
+      <WhatsAppButton />
+    </div>
+  </div>
+</div>
+
+<PackageExpiry />
