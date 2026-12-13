@@ -157,6 +157,27 @@ describe('loadCatalogue (build behaviour)', () => {
     expect(c?.sample).toBe(true);
   });
 
+  it('uses the fixture automatically on a Cloudflare preview with no feed URL', async () => {
+    const env = { CF_PAGES: '1', CF_PAGES_BRANCH: 'staging' };
+    const c = await loadCatalogue({ env, dev: false, liveCatalogue: true });
+    expect(c?.sample).toBe(true);
+  });
+
+  it('prefers the real feed on a Cloudflare preview when LIS_FEED_URL is set', async () => {
+    const env = { ...LIVE, CF_PAGES: '1', CF_PAGES_BRANCH: 'staging' };
+    const fetchImpl = vi.fn(async () => jsonResponse(clone()));
+    const c = await loadCatalogue({ env, dev: false, fetchImpl, ...fast });
+    expect(c?.sample).toBe(false);
+  });
+
+  it('does not fall back to the fixture in a Cloudflare production build', async () => {
+    const env = { CF_PAGES: '1', CF_PAGES_BRANCH: 'main' };
+    await expect(loadCatalogue({ env, dev: false, liveCatalogue: true })).rejects.toThrow(
+      /LIS_FEED_URL is not set/,
+    );
+    await expect(loadCatalogue({ env, dev: false, liveCatalogue: false })).resolves.toBeNull();
+  });
+
   it('never publishes the fixture in a Cloudflare production build', async () => {
     const env = { LIS_FEED_FIXTURE: '1', CF_PAGES: '1', CF_PAGES_BRANCH: 'main' };
     await expect(loadCatalogue({ env, dev: false })).rejects.toThrow(/sample data/);

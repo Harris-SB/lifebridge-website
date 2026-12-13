@@ -7,9 +7,12 @@
  * Where the data comes from:
  * - LIS_FEED_URL set            → fetch it (Bearer LIS_FEED_TOKEN, 20 s timeout, 2 retries).
  *                                 Any error THROWS, failing the build.
- * - not set, `astro dev` or
- *   LIS_FEED_FIXTURE=1          → fixtures/catalogue.sample.json, flagged as sample data.
+ * - not set, `astro dev`,
+ *   LIS_FEED_FIXTURE=1, or a
+ *   Cloudflare preview build    → fixtures/catalogue.sample.json, flagged as sample data.
  *                                 Never allowed in a Cloudflare production build.
+ *   ASSUMPTION: previews (any branch but main) use sample data automatically, so testing on
+ *   *.pages.dev needs no preview-only variables. They are noindex and show the SAMPLE DATA ribbon.
  * - not set otherwise           → throws if site.liveCatalogue is true; else returns null
  *                                 (Tests & prices pages are not built).
  */
@@ -202,6 +205,7 @@ export async function loadCatalogue(options: LoadOptions): Promise<LoadedCatalog
   };
   const { env } = o;
   const cfProduction = env.CF_PAGES === '1' && env.CF_PAGES_BRANCH === 'main';
+  const cfPreview = env.CF_PAGES === '1' && !cfProduction;
 
   const url = env.LIS_FEED_URL?.trim();
   if (url) {
@@ -215,7 +219,7 @@ export async function loadCatalogue(options: LoadOptions): Promise<LoadedCatalog
     return { ...parseCatalogue(json, 'LIS_FEED_URL'), sample: false };
   }
 
-  if (o.dev || env.LIS_FEED_FIXTURE === '1') {
+  if (o.dev || env.LIS_FEED_FIXTURE === '1' || cfPreview) {
     if (cfProduction) {
       throw new FeedError('Refusing to publish sample data: set LIS_FEED_URL for production.');
     }
