@@ -1,0 +1,16 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import * as doc from '../content/refund.md';
+import { legalMeta, parseMeta } from '../lib/content';
+import { t } from '../i18n';
+
+const meta = parseMeta(legalMeta, doc.frontmatter, 'refund.md');
+---
+
+<LegalPage
+  title={t('meta.refund.title')}
+  description={t('meta.refund.description')}
+  draft={meta.draft}
+  updated={meta.updated}
+  html={await doc.compiledContent()}
+/>

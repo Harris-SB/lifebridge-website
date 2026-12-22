@@ -1,0 +1,16 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import * as doc from '../content/cookies.md';
+import { legalMeta, parseMeta } from '../lib/content';
+import { t } from '../i18n';
+
+const meta = parseMeta(legalMeta, doc.frontmatter, 'cookies.md');
+---
+
+<LegalPage
+  title={t('meta.cookies.title')}
+  description={t('meta.cookies.description')}
+  draft={meta.draft}
+  updated={meta.updated}
+  html={await doc.compiledContent()}
+/>

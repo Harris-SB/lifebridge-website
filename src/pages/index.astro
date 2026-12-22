@@ -42,9 +42,11 @@ const hero = await getImage({
   quality: 70,
 });
 
+// "Clear prices" says every price is on this website, so it shows only when the price list is
+// actually published (an unsupported claim otherwise, e.g. on the one-page site before the feed).
 const why = [
   { key: 'results', icon: 'smartphone' },
-  { key: 'prices', icon: 'tag' },
+  ...(catalogue && catalogue.services.length > 0 ? [{ key: 'prices', icon: 'tag' } as const] : []),
   { key: 'oneRoof', icon: 'scan-line' },
   { key: 'private', icon: 'lock' },
 ] as const;
@@ -125,7 +127,12 @@ const deptTone = hasFeatured ? 'mist' : 'white';
 
   <!-- Why choose us -->
   <Section id="why" title={t('home.why.title')}>
-    <ul class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+    <ul
+      class:list={[
+        'grid gap-8 sm:grid-cols-2',
+        why.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3',
+      ]}
+    >
       {why.map((w) => (
         <li>
           <span class="inline-flex size-12 items-center justify-center rounded-xl bg-aqua-50 text-teal">
