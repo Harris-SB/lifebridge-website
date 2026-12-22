@@ -127,7 +127,7 @@ const errorText: Record<string, string> = {
 };
 
 const inputClass =
-  'mt-2 block w-full rounded-xl border-2 border-navy-200 bg-white px-4 py-3 text-base text-navy focus:border-teal aria-[invalid=true]:border-error';
+  'mt-2 block w-full rounded-xl border-2 border-navy-500 bg-white px-4 py-3 text-base text-navy focus:border-teal aria-[invalid=true]:border-error';
 ---
 
 <div class="grid gap-8 lg:grid-cols-[1fr_260px]">
@@ -211,9 +211,11 @@ const inputClass =
 
     <div class="cf-turnstile mt-6" data-sitekey={siteKey} data-action={form}></div>
 
+    <p class="mt-6 text-sm text-slate">{t('form.consent')}</p>
+
     <button
       type="submit"
-      class="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-teal bg-teal px-6 font-semibold text-white hover:border-teal-700 hover:bg-teal-700 disabled:opacity-60"
+      class="mt-4 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-teal bg-teal px-6 font-semibold text-white hover:border-teal-700 hover:bg-teal-700 disabled:opacity-60"
     >
       {t('form.submit')}
     </button>

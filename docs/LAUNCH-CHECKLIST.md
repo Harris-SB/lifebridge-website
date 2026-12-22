@@ -20,7 +20,9 @@ Work top to bottom. Each step says where the change goes. `pnpm launch-check` (s
 | HMOs and corporate partners accepted, with permission to list | `src/content/partners.md` → `hmos` |
 | Turnaround claims they are comfortable publishing | check `partners.md` and the Partners stats band ("% of tests usually ready within 24 hours", worked out from the feed) |
 | 8–12 FAQs | `src/content/faqs.json` |
-| Approval of Privacy policy and Terms | `src/content/privacy.md`, `terms.md` |
+| Approval of Privacy, Terms, Cookie and Refund policies | `src/content/privacy.md`, `terms.md`, `cookies.md`, `refund.md` (refund rules must match the LIS: `RefundWorkflow`, requirements Q34/Q35) |
+| Registered name, CAC number (RC/BN), health facility registration | `site.ts` → `legal` (shown in the footer; empty values are hidden) |
+| Data protection officer (or responsible person) | named in `privacy.md` |
 
 When a value in `site.ts` is real, remove its `placeholder( … )` wrapper and keep the plain value.
 
@@ -40,6 +42,8 @@ The shoot covers the exterior, reception, lab, imaging rooms and staff at work. 
 | `team/<name>.jpg` | team portraits, same crop for everyone | at least 800 × 800, square |
 
 Add the real file under the role name, then delete the matching `PLACEHOLDER-` file. No code change is needed (see `src/assets/images.ts`).
+
+**Rights to every image.** Use only photos the centre owns (its own shoot, with a written licence from the photographer) or stock with a licence that allows commercial web use; keep the licence or receipt. For the map, a Google Maps screenshot must keep Google's logo and attribution visible, or use an OpenStreetMap export with "© OpenStreetMap contributors" on or under the image.
 
 Export JPEGs at quality 80 or lower. The build warns if any mobile size of the hero image is over 120 KB.
 
@@ -70,6 +74,13 @@ Export JPEGs at quality 80 or lower. The build warns if any mobile size of the h
 - [ ] The centre has proofread every page: home, tests, packages, imaging, partners, about, contact, results, FAQs.
 - [ ] Privacy policy and Terms approved (`draft: false`, `updated:` set).
 - [ ] Every person in a photo has given written consent.
+
+## 5a. Legal and regulatory (the centre, not code)
+
+- [ ] **NDPC:** check whether the centre must register as a data controller "of major importance" (health data usually qualifies) and file yearly compliance audit returns (GAID 2025). Appoint a data protection officer.
+- [ ] **Licences:** MLSCN laboratory registration, RRBN / NNRA for X-ray, State Ministry of Health facility registration. Only list licences in `about.md` that the centre actually holds and may show.
+- [ ] **Claims:** nothing on the site says "best", "most accurate", "guaranteed" or similar, and there are no reviews or testimonials. Add reviews only from real, consenting patients (Google reviews link, not copied quotes). Health adverts beyond this site may need ARCON vetting.
+- [ ] **Cookie banner:** none needed while only strictly necessary cookies are used (`cookies.md`). Adding Google Analytics, a Facebook pixel, an embedded map or video, or any tracker needs a consent banner first, plus updates to `cookies.md` and `public/_headers` (CSP).
 
 ## 6. Automated check
 

@@ -62,7 +62,15 @@
     },
     "terms": {
       "title": "Terms of use",
-      "description": "Terms of use for the Life Bridge Diagnostic Centre website."
+      "description": "Terms of use for the Life Bridge Diagnostic Centre website, online booking and results pages."
+    },
+    "cookies": {
+      "title": "Cookie policy",
+      "description": "The few strictly necessary cookies used on the Life Bridge Diagnostic Centre website, booking and results pages. No tracking or advertising cookies."
+    },
+    "refund": {
+      "title": "Refund & cancellation policy",
+      "description": "When you can get a refund at Life Bridge Diagnostic Centre, how to cancel a booking, and how refunds are paid."
     }
   },
   "a11y": {
@@ -100,6 +108,8 @@
     "findUs": "Find us",
     "privacy": "Privacy",
     "terms": "Terms",
+    "cookies": "Cookies",
+    "refund": "Refunds",
     "tests": "Tests & prices",
     "home": "Home",
     "breadcrumb": "Breadcrumb",
@@ -226,11 +236,13 @@
   "privacy": {
     "title": "Privacy",
     "draft": "DRAFT: awaiting approval",
-    "text": "This website does not use cookies or advertising trackers. We count visits with Cloudflare Web Analytics, which does not use cookies or identify you. If you call, WhatsApp or email us, we use what you send only to reply to you. We handle personal data in line with the Nigeria Data Protection Act 2023. To ask about your data, email {email}."
+    "text": "This website does not use advertising or tracking cookies. We count visits with Cloudflare Web Analytics, which does not use cookies or identify you. If you call, WhatsApp or email us, we use what you send only to reply to you. We handle personal data in line with the Nigeria Data Protection Act 2023. To ask about your data, email {email}."
   },
   "footer": {
     "resultsNote": "Results are only shared via your receipt QR code or our secure link.",
-    "copyright": "© {year} Life Bridge Diagnostic Centre"
+    "copyright": "© {year} Life Bridge Diagnostic Centre",
+    "registration": "{name}. RC {rc}.",
+    "facility": "Health facility registration: {reg}."
   },
   "go": {
     "taking": "Taking you there now…",
@@ -351,6 +363,7 @@
       "type": "Please choose one.",
       "turnstile": "Please wait for the security check to finish, then try again."
     },
+    "consent": "By sending this form, you agree that we can use these details to reply to you. We don't add you to any mailing list.",
     "privacyNote": "Please don't send test results or medical details here. For results, use the QR code on your receipt.",
     "privacyLink": "How we use your details",
     "orWhatsApp": "Prefer WhatsApp?",

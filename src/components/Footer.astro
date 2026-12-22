@@ -16,6 +16,7 @@ interface Props {
 
 const { links = [], privacyHref = '/privacy', termsHref } = Astro.props;
 const a = site.address;
+const legal = site.legal;
 ---
 
 <footer class="on-dark bg-navy text-white">
@@ -67,6 +68,16 @@ const a = site.address;
             </a>
           </li>
         )}
+        <li>
+          <a href="/refund" class="inline-flex min-h-11 items-center hover:underline">
+            {t('nav.refund')}
+          </a>
+        </li>
+        <li>
+          <a href="/cookies" class="inline-flex min-h-11 items-center hover:underline">
+            {t('nav.cookies')}
+          </a>
+        </li>
       </ul>
     </nav>
   </div>
@@ -74,7 +85,15 @@ const a = site.address;
   <div class="border-t border-navy-700">
     <div class="container-site flex flex-col gap-2 pt-6 pb-24 text-sm lg:pb-6 text-navy-200 sm:flex-row sm:justify-between">
       <p>{t('footer.resultsNote')}</p>
-      <p>{t('footer.copyright', { year: new Date().getFullYear() })}</p>
+      <div class="sm:text-right">
+        <p>{t('footer.copyright', { year: new Date().getFullYear() })}</p>
+        {legal.registeredName && legal.rcNumber && (
+          <p>{t('footer.registration', { name: legal.registeredName, rc: legal.rcNumber })}</p>
+        )}
+        {legal.facilityRegistration && (
+          <p>{t('footer.facility', { reg: legal.facilityRegistration })}</p>
+        )}
+      </div>
     </div>
   </div>
 </footer>

@@ -67,9 +67,16 @@ export const team = parseMeta(
  * Prepares rendered Markdown: fills {{email}} / {{phone}} from site.ts and removes HTML comments
  * (the DRAFT notes for Haris) so they don't reach the public page source.
  */
+/** One-line postal address for legal pages, e.g. "12 Main Road, Ikeja, Lagos". Empty parts are skipped. */
+export function postalAddress(): string {
+  const a = site.address;
+  return [a.street, a.locality, a.region, a.postalCode].filter((v) => v.trim() !== '').join(', ');
+}
+
 export function fillContacts(html: string): string {
   return html
     .replace(/<!--[\s\S]*?-->/g, '')
     .replaceAll('{{email}}', site.email)
-    .replaceAll('{{phone}}', site.phone.display);
+    .replaceAll('{{phone}}', site.phone.display)
+    .replaceAll('{{address}}', postalAddress());
 }

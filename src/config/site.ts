@@ -82,6 +82,20 @@ const raw = {
    */
   liveCatalogue: false,
 
+  /**
+   * Legal identity, shown in the footer when filled. Leave '' until confirmed from the
+   * certificates; empty values are simply hidden (not placeholders, so they never block a build).
+   * registeredName: the company or business name exactly as on the CAC certificate.
+   * rcNumber: CAC registration number (RC… for a company, BN… for a business name).
+   * facilityRegistration: State Ministry of Health / HEFAMAA-type private facility registration.
+   * ASSUMPTION: optional, so the opening-day site is not held back; listed in LAUNCH-CHECKLIST.md.
+   */
+  legal: {
+    registeredName: '',
+    rcNumber: '',
+    facilityRegistration: '',
+  },
+
   /** Profiles for JSON-LD sameAs and footer links. Leave empty until they exist. */
   social: {
     googleBusinessProfile: '',
