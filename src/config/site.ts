@@ -26,6 +26,9 @@ const raw = {
   name: 'Life Bridge Diagnostic Centre',
   shortName: 'Life Bridge',
 
+  /** Who built the site: small footer credit (Haris, 29 Dec 2026). */
+  developer: { name: 'Digitek Solutions', url: 'https://www.digiteksolutions.xyz' },
+
   /** Canonical origin, no trailing slash. Fill from {{DOMAIN}}. `.example` can never resolve. */
   url: placeholder('https://lifebridge.example'),
 

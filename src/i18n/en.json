@@ -242,7 +242,8 @@
     "resultsNote": "Results are only shared via your receipt QR code or our secure link.",
     "copyright": "© {year} Life Bridge Diagnostic Centre",
     "registration": "{name}. RC {rc}.",
-    "facility": "Health facility registration: {reg}."
+    "facility": "Health facility registration: {reg}.",
+    "developedBy": "Website by"
   },
   "go": {
     "taking": "Taking you there now…",
