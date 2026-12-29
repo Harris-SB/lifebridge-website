@@ -93,6 +93,17 @@ const legal = site.legal;
         {legal.facilityRegistration && (
           <p>{t('footer.facility', { reg: legal.facilityRegistration })}</p>
         )}
+        <p>
+          {t('footer.developedBy')}{' '}
+          <a
+            href={site.developer.url}
+            target="_blank"
+            rel="noopener nofollow"
+            class="inline-flex min-h-11 items-center underline"
+          >
+            {site.developer.name}
+          </a>
+        </p>
       </div>
     </div>
   </div>
